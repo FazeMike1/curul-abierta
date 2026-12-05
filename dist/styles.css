@@ -286,45 +286,7 @@ input:focus-visible {
   font-size: 11px;
   text-shadow: 0 1px 3px #000;
 }
-.trust {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  background: #fff;
-  border-bottom: 1px solid var(--line);
-  padding: 25px 32px;
-  gap: 20px;
-}
-.trust-title {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-}
-.trust-mark {
-  width: 35px;
-  height: 35px;
-  display: grid;
-  place-items: center;
-  background: #eef4e9;
-  color: #49725a;
-  border-radius: 50%;
-  font-size: 23px;
-}
-.trust strong,
-.trust small {
-  display: block;
-}
-.trust strong {
-  font-size: 12px;
-}
-.trust small {
-  font-size: 11px;
-  color: #89968d;
-  margin-top: 3px;
-}
-.trust-item {
-  border-left: 1px solid var(--line);
-  padding-left: 26px;
-}
+
 .section {
   padding: 104px 0;
 }
@@ -1086,9 +1048,7 @@ footer {
   .hero h1 {
     font-size: 67px;
   }
-  .trust {
-    grid-template-columns: 1fr 1fr;
-  }
+
   .trust-item:nth-child(3) {
     border-left: 0;
     padding-left: 0;
@@ -1196,17 +1156,11 @@ footer {
     height: 210px;
     background-position: center;
   }
-  .trust {
-    padding: 20px;
-    gap: 20px;
-  }
+
   .trust-title {
     grid-column: 1/-1;
   }
-  .trust-item:nth-child(2) {
-    border: 0;
-    padding: 0;
-  }
+
   .trust-item:nth-child(4) {
     display: none;
   }
@@ -1419,4 +1373,516 @@ footer {
 .profile-actions a,
 .record-filters button {
   padding: 9px 12px;
+}
+
+/* Curul Abierta — a softer, more immersive civic workspace. */
+:root {
+  --paper: #f7f8f3;
+  --line: #dce6dd;
+}
+body {
+  background: var(--paper);
+}
+.wrap {
+  width: min(1392px, calc(100% - 80px));
+}
+.announcement {
+  display: none;
+}
+.header {
+  background: transparent;
+}
+.header-inner {
+  height: 88px;
+}
+.brand {
+  font-size: 24px;
+}
+.brand small {
+  font-size: 8px;
+  letter-spacing: 0.13em;
+}
+.navigation {
+  gap: 34px;
+}
+.navigation a {
+  position: relative;
+}
+.navigation a::after {
+  position: absolute;
+  content: "";
+  height: 2px;
+  left: 0;
+  right: 100%;
+  bottom: -8px;
+  background: #d5a72c;
+  transition: right 0.2s ease;
+}
+.navigation a:hover::after,
+.navigation a:focus-visible::after {
+  right: 0;
+}
+.header-search {
+  border: 1px solid #dce6db;
+  border-radius: 999px;
+  background: transparent;
+  padding: 10px 17px;
+}
+.hero {
+  display: block;
+  height: auto;
+  min-height: 535px;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #173b30;
+}
+.hero::after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    rgba(10, 38, 29, 0.98) 0%,
+    rgba(13, 43, 33, 0.91) 34%,
+    rgba(14, 44, 34, 0.51) 64%,
+    rgba(11, 40, 30, 0.12) 100%
+  );
+}
+.hero-image {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-image: url("assets/capitolio.jpg");
+  background-position: center 51%;
+  background-size: cover;
+  filter: saturate(0.82);
+}
+.image-caption {
+  bottom: 25px;
+  right: 28px;
+  z-index: 2;
+}
+.hero-copy {
+  padding: 90px 6% 80px;
+  max-width: 750px;
+}
+.hero .eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  margin-bottom: 25px;
+}
+.hero h1 {
+  font-size: clamp(70px, 6.3vw, 100px);
+  letter-spacing: -0.045em;
+}
+.hero-text {
+  max-width: 470px;
+  margin: 24px 0 30px;
+  font-size: 15px;
+}
+.button {
+  border-radius: 999px;
+  min-height: 48px;
+  padding-inline: 22px;
+}
+.button-outline {
+  background: rgba(20, 49, 38, 0.2);
+  border-color: #aab9ac;
+}
+
+.section {
+  padding: 104px 0;
+}
+.section-heading {
+  margin-bottom: 42px;
+}
+.section-heading h2,
+.sources-intro h2 {
+  font-size: clamp(50px, 5vw, 72px);
+}
+.section-heading > p {
+  color: #5d7163;
+}
+.chamber-card {
+  border: 0;
+  border-radius: 28px;
+  background: #e8f0e7;
+  box-shadow: none;
+  padding: 34px;
+}
+.chamber-top {
+  border: 0;
+  padding: 0 4px 28px;
+}
+.chamber-top h3 {
+  font-size: 34px;
+}
+.chamber-top p:last-child {
+  color: #60776a;
+  font-size: 13px;
+}
+.segment {
+  border-radius: 999px;
+  background: #d7e5d8;
+  padding: 5px;
+}
+.segment button {
+  border-radius: 999px;
+  padding: 11px 23px;
+  color: #4f6c59;
+}
+.segment button.active {
+  background: #183e2d;
+  color: white;
+  box-shadow: none;
+}
+.chamber-layout {
+  gap: 18px;
+  grid-template-columns: minmax(0, 1.8fr) minmax(300px, 0.8fr);
+}
+.chamber-main {
+  padding: 28px 30px 26px;
+  background: #f9fbf7;
+  border: 0;
+  border-radius: 19px;
+}
+.filter-row .field-search,
+.records-search {
+  border-radius: 999px;
+  background: #f2f6f0;
+  border-color: #dfe8de;
+  height: 46px;
+}
+.text-control {
+  color: #285c3e;
+}
+.hemicycle-wrap {
+  height: 258px;
+  margin-top: 20px;
+}
+.chart-note {
+  color: #456352;
+  font-weight: 600;
+}
+.schematic {
+  color: #647b6a;
+}
+.party-select {
+  border-radius: 999px;
+  background: #f1f6ef;
+  color: #315b40;
+  padding: 9px 14px;
+}
+.profile {
+  border-radius: 19px;
+  background: #fff;
+  padding: 28px;
+  box-shadow: 0 8px 25px #21493608;
+}
+.profile-photo,
+.avatar {
+  width: 72px;
+  height: 72px;
+}
+.profile-name {
+  font-size: 27px;
+}
+.fact {
+  border-radius: 11px;
+  background: #f0f5ee;
+}
+.profile-tabs {
+  gap: 20px;
+}
+.profile-tabs button {
+  padding: 10px 0;
+}
+.profile-actions button,
+.profile-actions a {
+  border-radius: 999px;
+  padding: 10px 14px;
+}
+.below-card {
+  padding: 19px 10px;
+}
+.decisions {
+  background: #e8f0e6;
+}
+.record-filters button {
+  border-radius: 999px;
+  padding: 10px 16px;
+}
+.record-filters button.active {
+  background: #183e2d;
+}
+.records-toolbar {
+  margin-bottom: 30px;
+}
+.records-grid {
+  gap: 0 26px;
+}
+.record-card {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid #bdcec0;
+  border-radius: 0;
+  padding: 22px 0 25px;
+  min-height: 218px;
+}
+.record-card h3 {
+  font-size: 28px;
+  margin: 16px 0 12px;
+}
+.record-card p {
+  color: #617569;
+  font-size: 13px;
+}
+.record-meta {
+  border-color: #ceddd0;
+}
+.government-grid {
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 22px;
+}
+.gov-card {
+  border: 0;
+  border-top: 1px solid #cfddd0;
+  border-radius: 0;
+  background: transparent;
+  padding: 25px 8px 24px 0;
+  min-height: 260px;
+}
+.gov-feature {
+  border: 0;
+  border-radius: 24px;
+  background: #e1eddf;
+  padding: 28px;
+}
+.gov-card h3 {
+  font-size: 30px;
+}
+.gov-card p {
+  font-size: 13px;
+  color: #627b69;
+}
+.gov-card a {
+  font-size: 13px;
+}
+.gov-icon {
+  border-radius: 14px;
+  background: #e4eee2;
+  margin-bottom: 25px;
+}
+.government-records {
+  margin-top: 78px;
+}
+.government-records-heading h3 {
+  font-size: 42px;
+}
+.government-results {
+  gap: 0 26px;
+}
+.gov-record {
+  min-height: 230px;
+  border-color: #d5e2d6;
+}
+.sources-section {
+  border-radius: 30px 30px 0 0;
+  background: #173d2f;
+}
+.sources-note {
+  border-color: #e4bb58;
+}
+.source-icon {
+  border: 0;
+  background: #ffffff12;
+}
+footer {
+  background: #102b22;
+}
+@media (max-width: 900px) {
+  .wrap {
+    width: calc(100% - 48px);
+  }
+  .hero-copy {
+    padding-left: 6%;
+  }
+  .hero::after {
+    background: linear-gradient(
+      90deg,
+      rgba(10, 38, 29, 0.96) 0%,
+      rgba(13, 43, 33, 0.85) 48%,
+      rgba(14, 44, 34, 0.26) 100%
+    );
+  }
+  .chamber-layout {
+    grid-template-columns: 1fr;
+  }
+  .chamber-main {
+    border: 0;
+  }
+  .government-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 620px) {
+  .wrap {
+    width: calc(100% - 32px);
+  }
+  .header-inner {
+    height: 70px;
+  }
+  .navigation {
+    top: 70px;
+    border-radius: 0 0 18px 18px;
+  }
+  .header-search {
+    background: #edf3eb;
+  }
+  .hero {
+    min-height: 570px;
+    border-radius: 20px;
+  }
+  .hero-image {
+    height: auto;
+    background-position: 59% center;
+  }
+  .hero::after {
+    background: linear-gradient(
+      180deg,
+      rgba(10, 38, 29, 0.92) 0%,
+      rgba(13, 43, 33, 0.86) 50%,
+      rgba(14, 44, 34, 0.45) 100%
+    );
+  }
+  .hero-copy {
+    padding: 55px 26px 160px;
+  }
+  .hero h1 {
+    font-size: clamp(55px, 12.5vw, 70px);
+  }
+  .hero-text {
+    margin: 22px 0 26px;
+    font-size: 14px;
+  }
+  .hero-actions {
+    gap: 9px;
+  }
+  .button {
+    font-size: 12px;
+    padding-inline: 17px;
+  }
+  .image-caption {
+    bottom: 18px;
+    right: 20px;
+  }
+
+  .section {
+    padding: 70px 0;
+  }
+  .section-heading {
+    margin-bottom: 30px;
+  }
+  .section-heading h2,
+  .sources-intro h2 {
+    font-size: 49px;
+  }
+  .chamber-card {
+    border-radius: 22px;
+    padding: 20px 14px 14px;
+  }
+  .chamber-top {
+    padding: 0 6px 20px;
+  }
+  .chamber-top h3 {
+    font-size: 31px;
+  }
+  .chamber-main,
+  .profile {
+    border-radius: 15px;
+    padding: 20px 15px;
+  }
+  .hemicycle-wrap {
+    height: 190px;
+    margin-top: 14px;
+  }
+  .filter-row {
+    gap: 9px;
+  }
+  .filter-row .field-search {
+    flex: 1;
+    width: 0;
+  }
+  .text-control {
+    white-space: nowrap;
+  }
+  .records-grid,
+  .government-grid {
+    grid-template-columns: 1fr;
+  }
+  .record-card {
+    min-height: 0;
+  }
+  .gov-card {
+    min-height: 220px;
+  }
+  .gov-feature {
+    min-height: 245px;
+  }
+  .sources-section {
+    border-radius: 24px 24px 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.congress {
+  padding-top: 76px;
+}
+.image-caption {
+  background: rgba(10, 34, 26, 0.8);
+  border-radius: 999px;
+  padding: 6px 10px;
+}
+@media (max-width: 620px) {
+  .congress {
+    padding-top: 56px;
+  }
+}
+
+/* Keep metadata legible and the skip link visible only when focused. */
+.skip-link:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.record-meta,
+.section-footnote,
+.government-records-heading > p {
+  color: #516b59;
+}
+.record-card .record-type,
+.gov-kicker,
+.profile-tag {
+  color: #4b7055;
+}
+.fact small,
+.profile-party,
+.profile-panel {
+  color: #526b59;
 }
