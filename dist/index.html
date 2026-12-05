@@ -42,7 +42,7 @@
           class="navigation"
           aria-label="Navegación principal"
         >
-          <a href="#congreso">Congreso</a><a href="#decisiones">Decisiones</a
+          <a href="#asistencia">Asistencia</a><a href="#congreso">Congreso</a><a href="#decisiones">Decisiones</a
           ><a href="#gobierno">Gobierno</a><a href="#fuentes">Fuentes</a>
         </nav>
         <button
@@ -93,6 +93,31 @@
           <span class="image-caption"
             >El Capitolio Nacional · Bogotá, Colombia</span
           >
+        </div>
+      </section>
+      <section class="section wrap attendance-section" id="asistencia" aria-labelledby="attendance-title">
+        <div class="attendance-head">
+          <div>
+            <p class="eyebrow dark">Seguimiento a plenarias</p>
+            <h2 id="attendance-title">Asistencia en plenarias<span class="period">.</span></h2>
+          </div>
+          <p>Explora las ausencias registradas y quiénes asistieron a todas las sesiones disponibles.</p>
+        </div>
+        <div class="attendance-controls">
+          <div class="attendance-tabs" role="group" aria-label="Corporación para asistencia">
+            <button class="attendance-tab is-active" type="button" data-attendance-chamber="camara" aria-pressed="true">Cámara</button>
+            <button class="attendance-tab" type="button" data-attendance-chamber="senado" aria-pressed="false">Senado</button>
+          </div>
+          <div class="attendance-tabs" role="group" aria-label="Vista de asistencia">
+            <button class="attendance-tab is-active" type="button" data-attendance-view="absence" aria-pressed="true">Más ausencias</button>
+            <button class="attendance-tab" type="button" data-attendance-view="perfect" aria-pressed="false">Asistencia perfecta</button>
+          </div>
+        </div>
+        <p id="attendance-context" class="attendance-context"></p>
+        <div id="attendance-results" class="attendance-table" aria-live="polite"></div>
+        <div class="attendance-footer">
+          <button id="attendance-expand" class="attendance-action" type="button" aria-expanded="false">Ver todos</button>
+          <a id="attendance-source" target="_blank" rel="noopener noreferrer">Consultar fuente oficial</a>
         </div>
       </section>
       <section class="section wrap congress" id="congreso">

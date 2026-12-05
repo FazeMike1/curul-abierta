@@ -107,6 +107,128 @@
           year: "numeric",
         }).format(parsed);
   };
+  const attendanceState = { chamber: "camara", view: "absence", expanded: false };
+  const attendanceSources = {
+    camara: "https://www.camara.gov.co/transparencia/datos-abiertos/seccion-de-datos-abiertos/asistencia-honorables-representantes-a-las-sesiones-plenarias/",
+    senado: "https://app.senado.gov.co/open_data/",
+  };
+  const attendanceStatuses = ["Asistió", "Con excusa", "Sin excusa", "No asistió"];
+
+  function summarizeAttendance(chamber) {
+    const members = people.filter((person) => person.chamber === chamber);
+    const sessions = new Map();
+    for (const person of members) {
+      for (const record of person.attendance || []) {
+        const id = record.session ?? record.date;
+        if (id == null || id === "") continue;
+        const sessionId = String(id);
+        if (!sessions.has(sessionId)) sessions.set(sessionId, record.date || "");
+        else if (!sessions.get(sessionId) && record.date) sessions.set(sessionId, record.date);
+      }
+    }
+    const dates = [...sessions.values()].filter(Boolean).sort();
+    const summaries = members.map((person) => {
+      const recordsBySession = new Map();
+      for (const record of person.attendance || []) {
+        const id = record.session ?? record.date;
+        if (id == null || id === "") continue;
+        const sessionId = String(id);
+        if (!recordsBySession.has(sessionId)) recordsBySession.set(sessionId, new Set());
+        recordsBySession.get(sessionId).add(record.status || "");
+      }
+      const counts = Object.fromEntries(attendanceStatuses.map((status) => [status, 0]));
+      for (const statuses of recordsBySession.values()) {
+        if (statuses.size !== 1) continue;
+        const [status] = statuses;
+        if (attendanceStatuses.includes(status)) counts[status]++;
+      }
+      const present = counts["Asistió"];
+      const absent = counts["Con excusa"] + counts["Sin excusa"] + counts["No asistió"];
+      return { person, counts, present, absent, recorded: present + absent };
+    });
+    return { total: sessions.size, dates, summaries };
+  }
+
+  function renderAttendance() {
+    document.querySelectorAll("[data-attendance-chamber]").forEach((button) => {
+      const active = button.dataset.attendanceChamber === attendanceState.chamber;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    document.querySelectorAll("[data-attendance-view]").forEach((button) => {
+      const active = button.dataset.attendanceView === attendanceState.view;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const { total, dates, summaries } = summarizeAttendance(attendanceState.chamber);
+    const isPerfect = attendanceState.view === "perfect";
+    const rows = summaries
+      .filter((entry) => isPerfect ? total > 0 && entry.present === total && entry.recorded === total : entry.absent > 0)
+      .sort((a, b) => (isPerfect ? 0 : b.absent - a.absent) || a.person.name.localeCompare(b.person.name, "es"));
+    const chamberLabel = attendanceState.chamber === "camara" ? "Cámara" : "Senado";
+    const period = dates.length ? `del ${date(dates[0])} al ${date(dates[dates.length - 1])}` : "sin fechas disponibles";
+    const qualification = isPerfect
+      ? ` ${rows.length} ${rows.length === 1 ? "persona figura" : "personas figuran"} con asistencia completa en esta muestra.`
+      : "";
+    const context = `${chamberLabel} · ${total} sesiones en la muestra ${period}.${qualification} Clasificación parcial basada en estados procesados. Los registros sin dato, contradictorios y algunas categorías de excusas o permisos no están incluidos.`;
+    el("attendance-context").textContent = context;
+    el("attendance-source").href = attendanceSources[attendanceState.chamber];
+    const results = el("attendance-results");
+    results.replaceChildren();
+    if (!rows.length) {
+      const empty = document.createElement("p");
+      empty.className = "attendance-empty";
+      empty.textContent = isPerfect
+        ? `Ninguna persona figura como presente en las ${total} sesiones de esta muestra. Puedes consultar las ausencias o verificar la fuente oficial.`
+        : "No hay ausencias identificadas en los registros disponibles para esta corporación.";
+      results.append(empty);
+    }
+    let previous = null;
+    let rank = 0;
+    rows.forEach((entry, index) => {
+      if (entry.absent !== previous) rank = index + 1;
+      previous = entry.absent;
+      if (!attendanceState.expanded && index >= 6) return;
+      const { person, counts } = entry;
+      const item = document.createElement("article");
+      item.className = `attendance-row${isPerfect ? " is-perfect" : ""}`;
+      const share = isPerfect
+        ? 100
+        : entry.recorded
+          ? Math.round((entry.absent / entry.recorded) * 100)
+          : 0;
+      const number = isPerfect ? `${entry.present}/${total}` : `${entry.absent}`;
+      const countLabel = isPerfect ? "asistencias" : (entry.absent === 1 ? "ausencia" : "ausencias");
+      const breakdown = isPerfect
+        ? `${entry.present} de ${entry.recorded} registros con asistencia`
+        : `${entry.absent} de ${entry.recorded} registros con ausencia`;
+      item.innerHTML = `<span class="attendance-rank">${isPerfect ? "✓" : `${rank}.`}</span><div class="attendance-person"><strong class="attendance-name">${escape(person.name)}</strong><span class="attendance-party">${escape(person.party || chamberLabel)}</span></div><div class="attendance-numbers"><strong class="attendance-count">${number} ${countLabel}</strong><span class="attendance-breakdown">${breakdown} · ${entry.recorded} de ${total} sesiones con estado válido · ${counts["Con excusa"]} con excusa · ${counts["Sin excusa"]} sin excusa · ${counts["No asistió"]} sin dato de excusa</span><span class="attendance-bar" aria-hidden="true"><span style="--attendance-width:${share}%"></span></span></div><button class="attendance-action" type="button" aria-label="Ver asistencia de ${escape(person.name)}">Ver ficha</button>`;
+      item.querySelector("button").addEventListener("click", () => {
+        state.chamber = person.chamber;
+        state.selected = person;
+        state.tab = "asistencia";
+        state.party = "";
+        state.query = "";
+        el("person-search").value = "";
+        renderPeople();
+        renderProfile();
+        const profile = el("profile");
+        profile.tabIndex = -1;
+        profile.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "instant"
+            : "smooth",
+          block: "center",
+        });
+        profile.focus({ preventScroll: true });
+      });
+      results.append(item);
+    });
+    const expand = el("attendance-expand");
+    expand.hidden = rows.length <= 6;
+    expand.setAttribute("aria-expanded", String(attendanceState.expanded));
+    expand.textContent = attendanceState.expanded ? "Mostrar menos" : `Ver todos (${rows.length})`;
+  }
   const byChamber = () =>
     people.filter((person) => person.chamber === state.chamber);
   const matchesPerson = (person) =>
@@ -293,7 +415,7 @@
       const totals =
         person.chamber === "senado"
           ? `${counts("Asistió")} asistencias · ${counts("No asistió")} ausencias sin dato de excusa`
-          : `${counts("Asistió")} asistencias · ${counts("Sin excusa")} sin excusa · ${counts("Con excusa")} con excusa`;
+          : `${counts("Asistió")} asistencias · ${counts("Sin excusa")} sin excusa · ${counts("Con excusa")} con excusa${counts("No asistió") ? ` · ${counts("No asistió")} ausencias sin dato de excusa` : ""}`;
       content = attendance.length
         ? `<p><strong>${totals}</strong></p><p>Sesiones plenarias registradas del ${escape(date(dates[0]))} al ${escape(date(dates[dates.length - 1]))}. Selección procesada del archivo oficial.</p><div class="profile-records" tabindex="0" aria-label="Registros de asistencia">${attendance.map((item) => `<p>${escape(date(item.date))} · ${escape(item.status === "No asistió" ? "No asistió (sin dato de excusa)" : item.status || "Estado registrado")} ${item.source ? sourceLink(item.source, "Fuente") : ""}</p>`).join("")}</div>`
         : `<p><strong>Sin datos procesados</strong></p><p>Consulta los registros oficiales de asistencia disponibles para esta corporación.</p>${sourceLink(person.chamber === "camara" ? "https://www.camara.gov.co/transparencia/datos-abiertos/seccion-de-datos-abiertos/asistencia-honorables-representantes-a-las-sesiones-plenarias/" : "https://app.senado.gov.co/open_data/", "Consultar asistencia")}`;
@@ -391,6 +513,24 @@
     box.classList.add("visible");
     setTimeout(() => box.classList.remove("visible"), 2500);
   }
+  document.querySelectorAll("[data-attendance-chamber]").forEach((button) =>
+    button.addEventListener("click", () => {
+      attendanceState.chamber = button.dataset.attendanceChamber;
+      attendanceState.expanded = false;
+      renderAttendance();
+    }),
+  );
+  document.querySelectorAll("[data-attendance-view]").forEach((button) =>
+    button.addEventListener("click", () => {
+      attendanceState.view = button.dataset.attendanceView;
+      attendanceState.expanded = false;
+      renderAttendance();
+    }),
+  );
+  el("attendance-expand").addEventListener("click", () => {
+    attendanceState.expanded = !attendanceState.expanded;
+    renderAttendance();
+  });
   document.querySelectorAll("[data-chamber]").forEach((button) =>
     button.addEventListener("click", () => {
       state.chamber = button.dataset.chamber;
@@ -504,6 +644,7 @@
   }
   renderPeople();
   renderProfile();
+  renderAttendance();
   renderRecords();
   renderGovernment();
   renderSources();

@@ -126,9 +126,9 @@ def add_attendance(people, path):
             # Accept only cells that explicitly state a presence or excuse.
             if canonical == "ASISTIO":
                 display = "Asistió"
-            elif canonical == "SIN EXCUSA":
+            elif canonical == "EXCUSA SIN":
                 display = "Sin excusa"
-            elif canonical == "CON EXCUSA":
+            elif {"CON", "EXCUSA"}.issubset(set(canonical.split())) and "SIN" not in canonical.split():
                 display = "Con excusa"
             else:
                 continue
