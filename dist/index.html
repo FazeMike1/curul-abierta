@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#173b30" />
+    <link rel="icon" href="data:," />
+    <meta
+      name="description"
+      content="Una mirada ciudadana al Congreso y la gestión pública en Colombia, con enlaces a fuentes oficiales."
+    />
+    <title>Curul Abierta | Lo público, a la vista</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="data.js" defer></script>
+    <script src="coverage.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <div class="announcement">
+      <span>Una herramienta para la ciudadanía</span
+      ><span>Colombia · información pública</span>
+    </div>
+    <header class="header">
+      <div class="header-inner wrap">
+        <a class="brand" href="#inicio" aria-label="Curul Abierta, inicio"
+          ><span class="brand-icon" aria-hidden="true"
+            ><i></i><i></i><i></i></span
+          ><span
+            >curul<span class="brand-light">abierta</span
+            ><small>OBSERVATORIO CIUDADANO</small></span
+          ></a
+        >
+        <nav
+          id="navigation"
+          class="navigation"
+          aria-label="Navegación principal"
+        >
+          <a href="#congreso">Congreso</a><a href="#decisiones">Decisiones</a
+          ><a href="#gobierno">Gobierno</a><a href="#fuentes">Fuentes</a>
+        </nav>
+        <button
+          class="header-search"
+          id="open-search"
+          type="button"
+          aria-label="Buscar en Curul Abierta"
+        >
+          <span class="search-icon" aria-hidden="true"></span
+          ><span>Buscar</span>
+        </button>
+        <button
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-expanded="false"
+          aria-controls="navigation"
+          aria-label="Abrir menú"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+    <main id="contenido">
+      <section class="hero wrap" id="inicio">
+        <div class="hero-copy">
+          <p class="eyebrow light">
+            <span class="gold-dot"></span> Colombia · período 2026–2030
+          </p>
+          <h1>El poder público,<br />a la vista.</h1>
+          <p class="hero-text">
+            Las decisiones de quienes nos representan merecen estar al alcance
+            de todos. Explora, pregunta y sigue la información pública desde su
+            origen.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-gold" href="#congreso"
+              >Explorar el hemiciclo</a
+            ><a class="button button-outline" href="#fuentes"
+              >Consultar fuentes</a
+            >
+          </div>
+        </div>
+        <div
+          class="hero-image"
+          role="img"
+          aria-label="Vista del Capitolio Nacional de Colombia"
+        >
+          <span class="image-caption"
+            >El Capitolio Nacional · Bogotá, Colombia</span
+          >
+        </div>
+      </section>
+      <div class="trust wrap">
+        <div class="trust-title">
+          <span class="trust-mark">✳</span>
+          <div>
+            <strong>La información es de todos.</strong
+            ><small>Un punto de partida para el control ciudadano.</small>
+          </div>
+        </div>
+        <div class="trust-item">
+          <strong>Fuentes oficiales</strong
+          ><small>Cada registro con su origen</small>
+        </div>
+        <div class="trust-item">
+          <strong>Acceso abierto</strong><small>Consulta y verifica</small>
+        </div>
+        <div class="trust-item">
+          <strong>Colombia</strong><small>Congreso y gestión pública</small>
+        </div>
+      </div>
+      <section class="section wrap congress" id="congreso">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow dark">El Congreso, más cerca</p>
+            <h2>
+              Conoce a quienes<br />te representan<span class="period">.</span>
+            </h2>
+          </div>
+          <p>
+            Detrás de cada decisión hay una persona. Explora perfiles y
+            encuentra el camino hacia sus registros públicos.
+          </p>
+        </div>
+        <div class="chamber-card">
+          <div class="chamber-top">
+            <div>
+              <p class="eyebrow muted">Explora el Congreso</p>
+              <h3>Hemiciclo interactivo</h3>
+              <p>Selecciona una persona para abrir su ficha.</p>
+            </div>
+            <div class="segment" role="group" aria-label="Corporación">
+              <button type="button" data-chamber="senado" aria-pressed="false">
+                Senado</button
+              ><button
+                type="button"
+                data-chamber="camara"
+                class="active"
+                aria-pressed="true"
+              >
+                Cámara
+              </button>
+            </div>
+          </div>
+          <div class="chamber-layout">
+            <div class="chamber-main">
+              <div class="filter-row">
+                <label class="field-search"
+                  ><span class="search-icon" aria-hidden="true"></span
+                  ><span class="sr-only">Buscar congresista o partido</span
+                  ><input
+                    id="person-search"
+                    type="search"
+                    placeholder="Buscar nombre o partido" /></label
+                ><button
+                  id="view-toggle"
+                  class="text-control"
+                  type="button"
+                  aria-pressed="false"
+                >
+                  ☷ <span>Ver listado</span>
+                </button>
+              </div>
+              <div class="hemicycle-wrap" id="hemicycle-wrap">
+                <div
+                  id="hemicycle"
+                  class="hemicycle"
+                  aria-label="Representación esquemática de los perfiles disponibles"
+                ></div>
+                <div class="podium">CONGRESO<br /><span>DE COLOMBIA</span></div>
+              </div>
+              <div id="people-list" class="people-list" hidden></div>
+              <p id="people-count" class="chart-note"></p>
+              <div
+                class="legend"
+                id="legend"
+                aria-label="Filtrar por partido"
+              ></div>
+              <p class="schematic">
+                Ubicación según el
+                <a
+                  href="https://www.camara.gov.co/salon-eliptico-3/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >plano oficial del Salón Elíptico</a
+                >, legislatura 2026–2027.
+              </p>
+            </div>
+            <aside id="profile" class="profile" aria-live="polite"></aside>
+          </div>
+        </div>
+        <div class="below-card">
+          <span>¿Buscas más información?</span
+          ><a href="#fuentes">Consulta las fuentes disponibles</a>
+        </div>
+      </section>
+      <section class="section decisions" id="decisiones">
+        <div class="wrap">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow dark">Sigue las decisiones</p>
+              <h2>
+                Lo que ocurre<br />en el Congreso<span class="period">.</span>
+              </h2>
+            </div>
+            <p>
+              Acércate a proyectos, votaciones y registros oficiales para formar
+              tu propia opinión.
+            </p>
+          </div>
+          <div class="records-toolbar">
+            <div
+              class="record-filters"
+              role="group"
+              aria-label="Filtrar decisiones"
+            >
+              <button class="active" data-category="all">Todas</button
+              ><button data-category="proyecto">Proyectos</button
+              ><button data-category="votacion">Votaciones</button
+              ><button data-category="control">Control político</button>
+            </div>
+            <label class="field-search records-search"
+              ><span class="search-icon" aria-hidden="true"></span
+              ><span class="sr-only">Buscar decisiones</span
+              ><input
+                id="record-search"
+                type="search"
+                placeholder="Buscar en registros"
+            /></label>
+          </div>
+          <div id="records" class="records-grid"></div>
+          <p class="section-footnote">
+            Una selección inicial de documentos públicos. Abre cada fuente para
+            consultar su contexto completo.
+          </p>
+        </div>
+      </section>
+      <section class="section wrap government" id="gobierno">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow dark">Más allá del Capitolio</p>
+            <h2>
+              Sigue el camino<br />de lo público<span class="period">.</span>
+            </h2>
+          </div>
+          <p>
+            Las decisiones también se reflejan en planes, inversiones y
+            contratos. Aquí comienza su seguimiento.
+          </p>
+        </div>
+        <div class="government-grid">
+          <article class="gov-card gov-feature">
+            <div class="gov-icon">↗</div>
+            <span class="gov-kicker">Planeación nacional</span>
+            <h3>Del plan a los resultados</h3>
+            <p>
+              Consulta las bases y las herramientas de seguimiento del Plan
+              Nacional de Desarrollo.
+            </p>
+            <a
+              href="https://www.dnp.gov.co/plan-nacional-desarrollo/pnd-2026-2030"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Consultar en el DNP
+            </a>
+          </article>
+          <article class="gov-card">
+            <div class="gov-icon">⌁</div>
+            <span class="gov-kicker">Inversión pública</span>
+            <h3>Los proyectos en el territorio</h3>
+            <p>
+              Explora información sobre proyectos y recursos públicos en Mapa
+              Inversiones.
+            </p>
+            <a
+              href="https://mapainversiones.dnp.gov.co/"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Ir a Mapa Inversiones
+            </a>
+          </article>
+          <article class="gov-card">
+            <div class="gov-icon">▤</div>
+            <span class="gov-kicker">Contratación pública</span>
+            <h3>Sigue los contratos</h3>
+            <p>
+              Encuentra conjuntos de datos y documentos de la contratación
+              estatal en SECOP.
+            </p>
+            <a
+              href="https://operaciones.colombiacompra.gov.co/transparencia/conjuntos-de-datos-abiertos"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Explorar datos de SECOP
+            </a>
+          </article>
+        </div>
+        <div class="government-records">
+          <div class="government-records-heading">
+            <div>
+              <p class="eyebrow dark">Información documentada</p>
+              <h3>Registros para explorar</h3>
+            </div>
+            <p>
+              Consulta indicadores, proyectos y contratos con su fecha de corte
+              y fuente.
+            </p>
+          </div>
+          <div
+            class="record-filters"
+            role="group"
+            aria-label="Filtrar registros del gobierno"
+          >
+            <button class="active" data-gov-category="all">Todos</button
+            ><button data-gov-category="plan">Planes</button
+            ><button data-gov-category="inversion">Inversión</button
+            ><button data-gov-category="contrato">Contratación</button>
+          </div>
+          <div
+            id="government-records"
+            class="records-grid government-results"
+          ></div>
+        </div>
+      </section>
+      <section class="sources-section" id="fuentes">
+        <div class="wrap sources-layout">
+          <div class="sources-intro">
+            <p class="eyebrow light">Transparencia desde el origen</p>
+            <h2>
+              Confía en los<br />datos. Y verifícalos<span class="period"
+                >.</span
+              >
+            </h2>
+            <p>
+              Las fuentes importan tanto como la información. Cada enlace te
+              lleva al organismo que publica los datos para que puedas consultar
+              el contexto por tu cuenta.
+            </p>
+            <div class="sources-note">
+              <strong>Sobre esta maqueta</strong
+              ><span
+                >Esta es una selección inicial de información pública. La
+                cobertura se irá ampliando con registros comprobados.</span
+              >
+            </div>
+          </div>
+          <div>
+            <div class="sources-heading">
+              <h3>Fuentes para explorar</h3>
+              <span>Acceso público</span>
+            </div>
+            <div id="sources-list" class="sources-list"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap footer-inner">
+        <div>
+          <a class="brand footer-brand" href="#inicio"
+            ><span class="brand-icon" aria-hidden="true"
+              ><i></i><i></i><i></i></span
+            ><span>curul<span class="brand-light">abierta</span></span></a
+          >
+          <p>Una mirada ciudadana a lo público.</p>
+        </div>
+        <div>
+          <strong>Explorar</strong><a href="#congreso">Congreso</a
+          ><a href="#decisiones">Decisiones</a><a href="#gobierno">Gobierno</a>
+        </div>
+        <div>
+          <strong>Conocer más</strong><a href="#fuentes">Fuentes oficiales</a
+          ><a href="#fuentes">Sobre los datos</a>
+        </div>
+        <div class="footer-end">
+          Hecho para preguntar,<br />entender y participar.<span>Colombia</span>
+        </div>
+      </div>
+      <div class="wrap footer-bottom">
+        <span>Curul Abierta · Observatorio ciudadano</span
+        ><span
+          >Fotografía del Capitolio por
+          <a
+            href="https://commons.wikimedia.org/wiki/File:Capitalio_National_de_Colombia,_Bogot%C3%A1.jpg"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Bernard Gagnon</a
+          >,
+          <a
+            href="https://creativecommons.org/licenses/by-sa/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >CC BY-SA 4.0</a
+          >. Recortada y modificada en tono.</span
+        >
+      </div>
+    </footer>
+    <dialog id="search-dialog" class="search-dialog">
+      <div class="dialog-top">
+        <h2>Buscar</h2>
+        <button id="close-search" type="button" aria-label="Cerrar búsqueda">
+          ×
+        </button>
+      </div>
+      <label class="field-search"
+        ><span class="search-icon" aria-hidden="true"></span
+        ><span class="sr-only">Buscar congresista, partido o registro</span
+        ><input
+          id="global-search"
+          type="search"
+          placeholder="Busca una persona o un tema"
+      /></label>
+      <div id="global-results" class="global-results"></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
