@@ -641,6 +641,10 @@
   let recentRecords = [];
   let liveStatus = "pending";
   let latestNominalDate = null;
+  function renderNewsCoverage() {
+    el("news-coverage").textContent =
+      `Consulta de fuentes: ${date(data.checkedAt) || "fecha no disponible"} · Selección de fuentes oficiales con cobertura parcial.${liveStatus === "ok" ? (latestNominalDate ? ` Último registro nominal del Senado: ${date(latestNominalDate)}, en la consulta de los últimos 7 días.` : " Sin registros nominales del Senado en la consulta de los últimos 7 días.") : liveStatus === "unavailable" ? " Consulta en línea del Senado no disponible." : ""}`;
+  }
   function renderRecords() {
     const records = [...(data.records || []), ...recentRecords]
       .filter((item) =>
@@ -693,8 +697,6 @@
     more.textContent = state.recordsExpanded
       ? "Mostrar menos"
       : `Ver más (${records.length - 3})`;
-    el("news-coverage").textContent =
-      `Consulta de fuentes: ${date(data.checkedAt) || "fecha no disponible"} · Selección de fuentes oficiales con cobertura parcial.${liveStatus === "ok" ? (latestNominalDate ? ` Último registro nominal del Senado: ${date(latestNominalDate)}, en la consulta de los últimos 7 días.` : " Sin registros nominales del Senado en la consulta de los últimos 7 días.") : liveStatus === "unavailable" ? " Consulta en línea del Senado no disponible." : ""}`;
   }
   function renderGovernment() {
     const records = (data.records || [])
@@ -905,6 +907,7 @@
   renderProfile();
   renderAttendance();
   renderRecords();
+  renderNewsCoverage();
   if (window.CURUL_SENATE_RECENT?.load) {
     window.CURUL_SENATE_RECENT.load()
       .then((result) => {
@@ -924,15 +927,16 @@
               ),
           );
         }
-        renderRecords();
+        if (recentRecords.length) renderRecords();
+        renderNewsCoverage();
       })
       .catch(() => {
         liveStatus = "unavailable";
-        renderRecords();
+        renderNewsCoverage();
       });
   } else {
     liveStatus = "unavailable";
-    renderRecords();
+    renderNewsCoverage();
   }
   renderGovernment();
   renderSources();
