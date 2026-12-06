@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#173b30" />
+    <meta name="theme-color" content="#0b1220" />
     <link rel="icon" href="data:," />
     <meta
       name="description"
@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="styles.css" />
@@ -42,8 +42,9 @@
           class="navigation"
           aria-label="Navegación principal"
         >
-          <a href="#asistencia">Asistencia</a><a href="#congreso">Congreso</a><a href="#decisiones">Decisiones</a
-          ><a href="#gobierno">Gobierno</a><a href="#fuentes">Fuentes</a>
+          <a href="#asistencia">Asistencia</a><a href="#congreso">Congreso</a
+          ><a href="#decisiones">Decisiones</a><a href="#gobierno">Gobierno</a
+          ><a href="#fuentes">Fuentes</a>
         </nav>
         <button
           class="header-search"
@@ -95,29 +96,89 @@
           >
         </div>
       </section>
-      <section class="section wrap attendance-section" id="asistencia" aria-labelledby="attendance-title">
+      <section
+        class="section wrap attendance-section"
+        id="asistencia"
+        aria-labelledby="attendance-title"
+      >
         <div class="attendance-head">
           <div>
             <p class="eyebrow dark">Seguimiento a plenarias</p>
-            <h2 id="attendance-title">Asistencia en plenarias<span class="period">.</span></h2>
+            <h2 id="attendance-title">
+              Asistencia en plenarias<span class="period">.</span>
+            </h2>
           </div>
-          <p>Explora las ausencias registradas y quiénes asistieron a todas las sesiones disponibles.</p>
+          <p>
+            Explora las ausencias registradas y quiénes asistieron a todas las
+            sesiones disponibles.
+          </p>
         </div>
         <div class="attendance-controls">
-          <div class="attendance-tabs" role="group" aria-label="Corporación para asistencia">
-            <button class="attendance-tab is-active" type="button" data-attendance-chamber="camara" aria-pressed="true">Cámara</button>
-            <button class="attendance-tab" type="button" data-attendance-chamber="senado" aria-pressed="false">Senado</button>
+          <div
+            class="attendance-tabs"
+            role="group"
+            aria-label="Corporación para asistencia"
+          >
+            <button
+              class="attendance-tab is-active"
+              type="button"
+              data-attendance-chamber="camara"
+              aria-pressed="true"
+            >
+              Cámara
+            </button>
+            <button
+              class="attendance-tab"
+              type="button"
+              data-attendance-chamber="senado"
+              aria-pressed="false"
+            >
+              Senado
+            </button>
           </div>
-          <div class="attendance-tabs" role="group" aria-label="Vista de asistencia">
-            <button class="attendance-tab is-active" type="button" data-attendance-view="absence" aria-pressed="true">Más ausencias</button>
-            <button class="attendance-tab" type="button" data-attendance-view="perfect" aria-pressed="false">Asistencia perfecta</button>
+          <div
+            class="attendance-tabs"
+            role="group"
+            aria-label="Vista de asistencia"
+          >
+            <button
+              class="attendance-tab is-active"
+              type="button"
+              data-attendance-view="absence"
+              aria-pressed="true"
+            >
+              Más ausencias
+            </button>
+            <button
+              class="attendance-tab"
+              type="button"
+              data-attendance-view="perfect"
+              aria-pressed="false"
+            >
+              Asistencia perfecta
+            </button>
           </div>
         </div>
-        <p id="attendance-context" class="attendance-context"></p>
-        <div id="attendance-results" class="attendance-table" aria-live="polite"></div>
+        <div class="attendance-metadata">
+          <p id="attendance-context" class="attendance-context"></p>
+          <a id="attendance-source" target="_blank" rel="noopener noreferrer"
+            >Consultar fuente oficial</a
+          >
+        </div>
+        <div
+          id="attendance-results"
+          class="attendance-table"
+          aria-live="polite"
+        ></div>
         <div class="attendance-footer">
-          <button id="attendance-expand" class="attendance-action" type="button" aria-expanded="false">Ver todos</button>
-          <a id="attendance-source" target="_blank" rel="noopener noreferrer">Consultar fuente oficial</a>
+          <button
+            id="attendance-expand"
+            class="attendance-action"
+            type="button"
+            aria-expanded="false"
+          >
+            Ver todos
+          </button>
         </div>
       </section>
       <section class="section wrap congress" id="congreso">
@@ -171,6 +232,11 @@
                 >
                   ☷ <span>Ver listado</span>
                 </button>
+                <div
+                  class="legend"
+                  id="legend"
+                  aria-label="Filtrar por partido"
+                ></div>
               </div>
               <div class="hemicycle-wrap" id="hemicycle-wrap">
                 <div
@@ -182,11 +248,6 @@
               </div>
               <div id="people-list" class="people-list" hidden></div>
               <p id="people-count" class="chart-note"></p>
-              <div
-                class="legend"
-                id="legend"
-                aria-label="Filtrar por partido"
-              ></div>
               <p class="schematic">
                 Ubicación según el
                 <a
