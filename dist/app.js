@@ -276,32 +276,93 @@
         `${person.name} ${person.party || ""} ${person.region || ""}`,
       ).includes(normalize(state.query))) &&
     (!state.party || person.party === state.party);
-  function selectPerson(person) {
+  let pendingProfileReveal = null;
+  function cancelProfileReveal() {
+    if (pendingProfileReveal !== null) {
+      clearTimeout(pendingProfileReveal);
+      pendingProfileReveal = null;
+    }
+  }
+  function animateProfile(profile) {
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !profile.animate
+    )
+      return;
+    const easing = "cubic-bezier(.2,.75,.25,1)";
+    profile.animate(
+      [
+        {
+          transform: "translateY(8px)",
+          boxShadow:
+            "inset 0 3px 0 #72dafd, 0 0 0 1px #72dafd88, 0 12px 35px #0004",
+        },
+        {
+          transform: "translateY(0)",
+          boxShadow:
+            "inset 0 0 0 transparent, 0 0 0 1px #72dafd00, 0 14px 35px #0003",
+        },
+      ],
+      { duration: 680, easing },
+    );
+    const portrait = profile.querySelector(".portrait-wrap, .avatar");
+    if (portrait?.animate)
+      portrait.animate(
+        [
+          {
+            opacity: 0.65,
+            transform: "translateY(10px) scale(.82)",
+            clipPath: "inset(10% 10% 10% 10% round 50%)",
+          },
+          {
+            opacity: 1,
+            transform: "translateY(0) scale(1)",
+            clipPath: "inset(0% 0% 0% 0% round 50%)",
+          },
+        ],
+        { duration: 500, easing },
+      );
+    [
+      ".profile-top > div",
+      ".profile-facts",
+      ".profile-tabs",
+      ".profile-panel",
+      ".profile-actions",
+    ].forEach((selector, index) => {
+      const element = profile.querySelector(selector);
+      if (element?.animate)
+        element.animate(
+          [
+            { opacity: 0.55, transform: "translateY(9px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: 420, delay: index * 45, easing },
+        );
+    });
+  }
+  function selectPerson(person, options = {}) {
+    cancelProfileReveal();
     state.selected = person;
     state.tab = "resumen";
     renderPeople();
     renderProfile();
     const profile = el("profile");
-    if (
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
-      profile.animate
-    ) {
-      profile.animate(
-        [
-          { opacity: 0.5, transform: "translateY(5px)" },
-          { opacity: 1, transform: "translateY(0)" },
-        ],
-        { duration: 230, easing: "ease-out" },
-      );
-    }
-    if (window.matchMedia("(max-width: 620px)").matches) {
-      profile.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "instant"
-          : "smooth",
-        block: "nearest",
-      });
-    }
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const mobile = window.matchMedia("(max-width: 620px)").matches;
+    const reveal = () => {
+      pendingProfileReveal = null;
+      if (mobile)
+        profile.scrollIntoView({
+          behavior: reduced ? "instant" : "smooth",
+          block: "nearest",
+        });
+      animateProfile(profile);
+    };
+    if (mobile && options.from3d && !reduced)
+      pendingProfileReveal = setTimeout(reveal, 350);
+    else reveal();
   }
   let scene = null;
   let sceneLoading = null;
@@ -355,7 +416,7 @@
           container: el("scene-container"),
           onSelect: (id) => {
             const person = people.find((item) => item.id === id);
-            if (person) selectPerson(person);
+            if (person) selectPerson(person, { from3d: true });
           },
           onHover: (seat) => {
             el("scene-hover").textContent = seat?.name || "";
@@ -666,6 +727,7 @@
   });
   document.querySelectorAll("[data-chamber]").forEach((button) =>
     button.addEventListener("click", () => {
+      cancelProfileReveal();
       state.chamber = button.dataset.chamber;
       state.party = "";
       state.query = "";
@@ -681,6 +743,7 @@
   });
   document.querySelectorAll("[data-view]").forEach((button) =>
     button.addEventListener("click", () => {
+      cancelProfileReveal();
       state.view = button.dataset.view;
       applyView();
       if (state.view === "3d") loadScene();
