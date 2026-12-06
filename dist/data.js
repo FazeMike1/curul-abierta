@@ -1,6 +1,11 @@
 /* Datos seleccionados de fuentes públicas. La fecha es el corte editorial de la muestra. */
 window.CURUL_DATA = {
   updated: "2026-12-04",
+  checkedAt: "2026-12-05",
+  recentCoverage: [
+    { chamber: "Cámara", dataset: "Asistencia en plenaria", through: "2026-10-19", description: "Última sesión de la muestra procesada del archivo oficial disponible." },
+    { chamber: "Senado", dataset: "Asistencia y votaciones nominales", through: "2026-12-02", description: "Última fecha de la muestra procesada de datos abiertos, consultada el 5 de diciembre de 2026." }
+  ],
   people: [
     {
       id: "honorio-henriquez",
@@ -52,6 +57,140 @@ window.CURUL_DATA = {
     }
   ],
   records: [
+    {
+      id: "choco-megadiverso-comunicado-2026-12-05",
+      category: "proyecto",
+      title: "Chocó, territorio megadiverso",
+      subtitle: "Proyecto 254 de 2026 Cámara · informado el 5 de diciembre de 2026",
+      date: "2026-12-05",
+      dateLabel: "Comunicado del",
+      status: "Aprobado en primer debate según comunicado",
+      agency: "Cámara de Representantes",
+      body: "Cámara de Representantes",
+      detail: "La Cámara informó que la iniciativa para proteger la riqueza natural y cultural del Chocó avanzó con aprobación en primer debate. La fecha indicada corresponde al comunicado, que no precisa la fecha de la votación.",
+      source: "https://www.camara.gov.co/choco-territorio-megadiverso-avanza-iniciativa-para-proteger-su-riqueza-natural-y-cultural/",
+      sourceLabel: "Prensa Cámara",
+      projectRef: "PL 254/2026 Cámara",
+      aliases: ["Chocó", "territorio megadiverso", "riqueza natural y cultural"],
+      references: [
+        { label: "Expediente del proyecto en Cámara", url: "https://www.camara.gov.co/choco-territorio-megadiverso/" }
+      ]
+    },
+    {
+      id: "ley-2642-adicion-presupuestal-2026",
+      category: "proyecto",
+      title: "Adición al Presupuesto General de la Nación de 2026",
+      subtitle: "Ley 2642 del 1 de diciembre de 2026",
+      date: "2026-12-01",
+      dateLabel: "Sancionada el",
+      status: "Sancionada",
+      agency: "Presidencia de la República",
+      body: "Gobierno nacional",
+      detail: "La Ley 2642 del 1 de diciembre de 2026 incorporó una adición al presupuesto de la vigencia fiscal 2026. Consulta el texto firmado para conocer las disposiciones y sus valores.",
+      source: "https://dapre.presidencia.gov.co/normativa/normativa/LEY%20No.%202642%20DEL%2001%20DE%20DICIEMBRE%20DE%202026.pdf",
+      sourceLabel: "Ley firmada · Presidencia",
+      projectRef: "PL 401/2026 Cámara · 280/2026 Senado",
+      aliases: ["adición presupuestal", "presupuesto 2026", "Colombia Mayor"],
+      references: [
+        { label: "Aprobación previa en Senado · Prensa Senado", url: "https://www.senado.gov.co/index.php/el-senado/noticias/7768-senado-aprobo-adicion-al-presupuesto-con-recursos-para-colombia-mayor" }
+      ]
+    },
+    {
+      id: "rescate-articulado-2026-12-04",
+      category: "votacion",
+      title: "Ley de Rescate Económico",
+      subtitle: "Proyecto 477 de 2026 Cámara y 328 de 2026 Senado",
+      date: "2026-12-04",
+      status: "Aprobado en primer debate · pendiente de plenarias",
+      agency: "Congreso de la República",
+      body: "Comisiones económicas conjuntas del Senado y la Cámara",
+      detail: "Las comisiones terceras y cuartas conjuntas aprobaron el articulado por bloques durante la madrugada del 4 de diciembre, según el Senado. El proyecto continúa su trámite en las plenarias de ambas corporaciones.",
+      source: "https://www.senado.gov.co/index.php/el-senado/noticias/7806-ley-de-rescate-economico-pasa-a-plenarias-de-senado-y-camara",
+      sourceLabel: "Prensa Senado",
+      projectRef: "PL 477/2026 Cámara · 328/2026 Senado",
+      aliases: ["reforma tributaria", "reforma fiscal", "ley de financiamiento", "rescate económico"],
+      references: [
+        { label: "Expediente del proyecto en Cámara", url: "https://www.camara.gov.co/ley-rescate-economico/" },
+        { label: "Información de prensa de la Cámara", url: "https://www.camara.gov.co/la-proxima-semana-definitiva-para-la-ley-de-rescate-economico/" }
+      ]
+    },
+    {
+      id: "rescate-ponencia-2026-12-03",
+      category: "votacion",
+      title: "Ponencia mayoritaria de la Ley de Rescate Económico",
+      subtitle: "Proyecto 477 de 2026 Cámara y 328 de 2026 Senado",
+      date: "2026-12-03",
+      status: "Ponencia mayoritaria aprobada",
+      agency: "Congreso de la República",
+      body: "Comisiones económicas conjuntas del Senado y la Cámara",
+      detail: "Las comisiones económicas conjuntas aprobaron la ponencia mayoritaria para primer debate, según la información publicada por el Senado. Esta votación es anterior a la aprobación del articulado.",
+      source: "https://www.senado.gov.co/index.php/el-senado/noticias/7803-comisiones-aprueban-ponencia-mayoritaria-del-rescate-economico",
+      sourceLabel: "Prensa Senado",
+      projectRef: "PL 477/2026 Cámara · 328/2026 Senado",
+      aliases: ["reforma tributaria", "reforma fiscal", "ley de financiamiento", "rescate económico"],
+      references: [
+        { label: "Expediente del proyecto en Cámara", url: "https://www.camara.gov.co/ley-rescate-economico/" }
+      ]
+    },
+    {
+      id: "regalias-sancion-reporte-2026-12-03",
+      category: "proyecto",
+      title: "Presupuesto de regalías 2027–2028 pasa a sanción presidencial",
+      subtitle: "Reporte institucional del 3 de diciembre de 2026",
+      date: "2026-12-03",
+      status: "Remitido para sanción presidencial según Cámara",
+      agency: "Cámara de Representantes",
+      body: "Plenarias del Senado y la Cámara",
+      detail: "La Cámara informó el 3 de diciembre que las plenarias de ambas corporaciones aprobaron el presupuesto del Sistema General de Regalías para 2027–2028 y que el proyecto pasa a sanción presidencial. La fecha corresponde al comunicado institucional.",
+      source: "https://www.camara.gov.co/a-sancion-presidencial-el-presupuesto-bianual-de-regalias-2027-2028/",
+      sourceLabel: "Prensa Cámara",
+      projectRef: "PL 422/2026 Cámara · 290/2026 Senado",
+      aliases: ["presupuesto de regalías", "sistema general de regalías", "regalías"],
+      references: [
+        { label: "Expediente del proyecto en Cámara", url: "https://www.camara.gov.co/presupuesto-del-sistema-general-de-regalias/" }
+      ]
+    },
+    {
+      id: "regalias-senado-2026-12-02",
+      category: "votacion",
+      title: "Presupuesto del Sistema General de Regalías 2027–2028",
+      subtitle: "Proyecto 422 de 2026 Cámara y 290 de 2026 Senado",
+      date: "2026-12-02",
+      status: "Aprobado en plenaria del Senado",
+      agency: "Senado de la República",
+      body: "Plenaria del Senado",
+      metrics: [
+        { label: "Votos por el sí", value: "54" },
+        { label: "Votos por el no", value: "11" }
+      ],
+      detail: "La plenaria del Senado aprobó el presupuesto de regalías para el bienio 2027–2028 con 54 votos por el sí y 11 por el no, según prensa del Senado. Consulta el texto institucional para el alcance y el estado de su trámite.",
+      source: "https://www.senado.gov.co/index.php/el-senado/noticias/7796-senado-aprobo-27-5-billones-de-regalias-para-los-anos-2027-y-2028",
+      sourceLabel: "Prensa Senado",
+      projectRef: "PL 422/2026 Cámara · 290/2026 Senado",
+      aliases: ["presupuesto de regalías", "sistema general de regalías", "regalías"],
+      references: [
+        { label: "Ponencia para segundo debate del 18 de noviembre", url: "https://www.camara.gov.co/wp-content/uploads/2026/11/proyectos-ley/publicaciones/proyecto-36474/Ponencia-Positiva-2do-Dte-PL.-422-2026C-SGR.pdf" },
+        { label: "Informe posterior sobre el trámite · Prensa Cámara", url: "https://www.camara.gov.co/a-sancion-presidencial-el-presupuesto-bianual-de-regalias-2027-2028/" }
+      ]
+    },
+    {
+      id: "paridad-altas-cortes-2026-12-01",
+      category: "votacion",
+      title: "Ponencia sobre paridad de género en las altas cortes",
+      subtitle: "Comisión Primera de la Cámara",
+      date: "2026-12-01",
+      status: "Ponencia mayoritaria aprobada",
+      agency: "Cámara de Representantes",
+      body: "Comisión Primera de la Cámara",
+      metrics: [
+        { label: "Votos a favor", value: "34" },
+        { label: "Votos en contra", value: "0" }
+      ],
+      detail: "La Comisión Primera aprobó la ponencia mayoritaria con 34 votos a favor y ninguno en contra, según prensa de la Cámara. Al publicarse la información estaba pendiente la discusión del articulado.",
+      source: "https://www.camara.gov.co/comision-primera-aprueba-ponencia-que-otorga-paridad-de-genero-en-las-altas-cortes/",
+      sourceLabel: "Prensa Cámara",
+      aliases: ["paridad de género", "altas cortes", "igualdad de género"]
+    },
     {
       id: "cuidado-acta-17-2026",
       category: "votacion",

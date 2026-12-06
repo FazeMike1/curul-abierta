@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script src="data.js" defer></script>
     <script src="coverage.js" defer></script>
+    <script src="senate-recent.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -67,12 +68,73 @@
       </div>
     </header>
     <main id="contenido">
-      <section class="hero wrap" id="inicio">
+      <section class="section decisions news-section" id="decisiones">
+        <div class="wrap" id="inicio">
+          <div class="news-header">
+            <div>
+              <p class="eyebrow dark">Congreso de Colombia</p>
+              <h1>Últimas votaciones<span class="period">.</span></h1>
+            </div>
+            <p>Consulta las decisiones y sus fuentes oficiales.</p>
+          </div>
+          <p id="news-coverage" class="section-footnote">
+            Consulta de fuentes: 5 dic 2026 · Selección de fuentes oficiales,
+            cobertura parcial.
+          </p>
+          <div class="records-toolbar">
+            <div
+              class="record-filters"
+              role="group"
+              aria-label="Filtrar decisiones"
+            >
+              <button
+                data-category="votacion"
+                class="active"
+                aria-pressed="true"
+              >
+                Votaciones
+              </button>
+              <button data-category="proyecto" aria-pressed="false">
+                Proyectos
+              </button>
+              <button data-category="control" aria-pressed="false">
+                Control político
+              </button>
+              <button data-category="all" aria-pressed="false">Todas</button>
+            </div>
+            <label class="field-search records-search"
+              ><span class="search-icon" aria-hidden="true"></span
+              ><span class="sr-only">Buscar decisiones</span
+              ><input
+                id="record-search"
+                type="search"
+                placeholder="Buscar un tema o proyecto"
+            /></label>
+          </div>
+          <div
+            id="records"
+            class="records-grid news-grid"
+            aria-live="polite"
+          ></div>
+          <div class="news-bottom">
+            <button
+              type="button"
+              id="records-more"
+              class="news-more"
+              hidden
+              aria-expanded="false"
+            >
+              Ver más
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="hero wrap" aria-label="Sobre Curul Abierta">
         <div class="hero-copy">
           <p class="eyebrow light">
             <span class="gold-dot"></span> Colombia · período 2026–2030
           </p>
-          <h1>El poder público,<br />a la vista.</h1>
+          <h2>El poder público,<br />a la vista.</h2>
           <p class="hero-text">
             Las decisiones de quienes nos representan merecen estar al alcance
             de todos. Explora, pregunta y sigue la información pública desde su
@@ -330,47 +392,6 @@
         <div class="below-card">
           <span>¿Buscas más información?</span
           ><a href="#fuentes">Consulta las fuentes disponibles</a>
-        </div>
-      </section>
-      <section class="section decisions" id="decisiones">
-        <div class="wrap">
-          <div class="section-heading">
-            <div>
-              <p class="eyebrow dark">Sigue las decisiones</p>
-              <h2>
-                Lo que ocurre<br />en el Congreso<span class="period">.</span>
-              </h2>
-            </div>
-            <p>
-              Acércate a proyectos, votaciones y registros oficiales para formar
-              tu propia opinión.
-            </p>
-          </div>
-          <div class="records-toolbar">
-            <div
-              class="record-filters"
-              role="group"
-              aria-label="Filtrar decisiones"
-            >
-              <button class="active" data-category="all">Todas</button
-              ><button data-category="proyecto">Proyectos</button
-              ><button data-category="votacion">Votaciones</button
-              ><button data-category="control">Control político</button>
-            </div>
-            <label class="field-search records-search"
-              ><span class="search-icon" aria-hidden="true"></span
-              ><span class="sr-only">Buscar decisiones</span
-              ><input
-                id="record-search"
-                type="search"
-                placeholder="Buscar en registros"
-            /></label>
-          </div>
-          <div id="records" class="records-grid"></div>
-          <p class="section-footnote">
-            Una selección inicial de documentos públicos. Abre cada fuente para
-            consultar su contexto completo.
-          </p>
         </div>
       </section>
       <section class="section wrap government" id="gobierno">

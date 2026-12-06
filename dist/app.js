@@ -62,7 +62,8 @@
     selected: null,
     tab: "resumen",
     view: "3d",
-    category: "all",
+    category: "votacion",
+    recordsExpanded: false,
     govCategory: "all",
     recordQuery: "",
   };
@@ -637,8 +638,11 @@
       }
     });
   }
+  let recentRecords = [];
+  let liveStatus = "pending";
+  let latestNominalDate = null;
   function renderRecords() {
-    const records = (data.records || [])
+    const records = [...(data.records || []), ...recentRecords]
       .filter((item) =>
         ["votacion", "proyecto", "control"].includes(item.category),
       )
@@ -649,25 +653,48 @@
         (item) =>
           !state.recordQuery ||
           normalize(
-            `${item.title} ${item.subtitle || ""} ${item.detail || ""}`,
+            `${item.title} ${item.subtitle || ""} ${item.detail || ""} ${(item.aliases || "").toString()}`,
           ).includes(normalize(state.recordQuery)),
-      );
-    el("records").innerHTML = records.length
-      ? records
-          .map(
-            (item) =>
-              `<article class="record-card"><span class="record-type">${escape(categoryNames[item.category] || item.category)} ${item.status ? `· ${escape(item.status)}` : ""}</span><h3>${escape(item.title)}</h3><p>${escape(item.subtitle || "")}</p><details><summary>Ver contexto</summary><p>${escape(item.detail || "Consulta el documento oficial para conocer los detalles.")}</p></details><div class="record-meta"><span>${escape(date(item.date) || item.agency || "Fuente oficial")}</span>${sourceLink(item.source, "Ver fuente")}</div></article>`,
-          )
+      )
+      .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const visible = state.recordsExpanded ? records : records.slice(0, 3);
+    el("records").innerHTML = visible.length
+      ? visible
+          .map((item, index) => {
+            const featured = index === 0;
+            const referenceLinks = (item.references || [])
+              .filter((ref) => ref.url && ref.url !== item.source)
+              .map((ref) =>
+                sourceLink(ref.url, ref.label || "Fuente adicional"),
+              )
+              .join("");
+            const heading = featured ? "h2" : "h3";
+            return `<article class="record-card news-card ${featured ? "news-lead" : "news-brief"}">
+        <div class="news-card-top"><span class="record-type">${escape(categoryNames[item.category] || item.category)}</span><time${/^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ? ` datetime="${escape(item.date)}"` : ""}>${item.dateLabel ? `${escape(item.dateLabel)} ` : ""}${escape(date(item.date) || "Fecha por verificar")}</time></div>
+        <${heading}>${escape(item.title)}</${heading}>
+        <p class="news-body">${escape(item.body || item.subtitle || item.agency || "Congreso de Colombia")}</p>
+        ${featured && item.body && item.subtitle ? `<p class="news-project">${escape(item.subtitle)}</p>` : ""}
+        ${item.status ? `<p class="news-outcome">${escape(item.status)}</p>` : ""}
+        ${item.metrics?.length ? `<div class="news-metrics">${item.metrics.map((metric) => `<span><strong>${escape(metric.value)}</strong> ${escape(metric.label)}</span>`).join("")}</div>` : ""}
+        ${item.detail ? `<details><summary>Ver contexto</summary><p>${escape(item.detail)}</p></details>` : ""}
+        <div class="news-references">${sourceLink(item.source, item.sourceLabel || "Fuente oficial")}${referenceLinks}</div>
+      </article>`;
+          })
           .join("")
       : '<p class="empty">No hay registros para estos filtros.</p>';
-    document
-      .querySelectorAll("[data-category]")
-      .forEach((button) =>
-        button.classList.toggle(
-          "active",
-          button.dataset.category === state.category,
-        ),
-      );
+    document.querySelectorAll("[data-category]").forEach((button) => {
+      const active = button.dataset.category === state.category;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    const more = el("records-more");
+    more.hidden = records.length <= 3;
+    more.setAttribute("aria-expanded", String(state.recordsExpanded));
+    more.textContent = state.recordsExpanded
+      ? "Mostrar menos"
+      : `Ver más (${records.length - 3})`;
+    el("news-coverage").textContent =
+      `Consulta de fuentes: ${date(data.checkedAt) || "fecha no disponible"} · Selección de fuentes oficiales con cobertura parcial.${liveStatus === "ok" ? (latestNominalDate ? ` Último registro nominal del Senado: ${date(latestNominalDate)}, en la consulta de los últimos 7 días.` : " Sin registros nominales del Senado en la consulta de los últimos 7 días.") : liveStatus === "unavailable" ? " Consulta en línea del Senado no disponible." : ""}`;
   }
   function renderGovernment() {
     const records = (data.records || [])
@@ -779,6 +806,7 @@
   document.querySelectorAll("[data-category]").forEach((button) =>
     button.addEventListener("click", () => {
       state.category = button.dataset.category;
+      state.recordsExpanded = false;
       renderRecords();
     }),
   );
@@ -790,6 +818,11 @@
   );
   el("record-search").addEventListener("input", (event) => {
     state.recordQuery = event.target.value;
+    state.recordsExpanded = false;
+    renderRecords();
+  });
+  el("records-more").addEventListener("click", () => {
+    state.recordsExpanded = !state.recordsExpanded;
     renderRecords();
   });
   const dialog = el("search-dialog");
@@ -872,6 +905,35 @@
   renderProfile();
   renderAttendance();
   renderRecords();
+  if (window.CURUL_SENATE_RECENT?.load) {
+    window.CURUL_SENATE_RECENT.load()
+      .then((result) => {
+        liveStatus = result.status;
+        latestNominalDate = result.latestDate || null;
+        if (result.status === "ok") {
+          const curated = data.records || [];
+          recentRecords = (result.records || []).filter(
+            (item) =>
+              item.date > "2026-12-02" &&
+              !curated.some(
+                (existing) =>
+                  existing.id === item.id ||
+                  (existing.date === item.date &&
+                    existing.title === item.title &&
+                    existing.body === item.body),
+              ),
+          );
+        }
+        renderRecords();
+      })
+      .catch(() => {
+        liveStatus = "unavailable";
+        renderRecords();
+      });
+  } else {
+    liveStatus = "unavailable";
+    renderRecords();
+  }
   renderGovernment();
   renderSources();
 })();
