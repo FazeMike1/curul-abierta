@@ -223,21 +223,87 @@
                   ><input
                     id="person-search"
                     type="search"
-                    placeholder="Buscar nombre o partido" /></label
-                ><button
-                  id="view-toggle"
-                  class="text-control"
-                  type="button"
-                  aria-pressed="false"
-                >
-                  ☷ <span>Ver listado</span>
-                </button>
+                    placeholder="Buscar nombre o partido"
+                /></label>
                 <div
                   class="legend"
                   id="legend"
                   aria-label="Filtrar por partido"
                 ></div>
               </div>
+              <div class="view-toolbar">
+                <div
+                  class="view-switch"
+                  role="group"
+                  aria-label="Vista del hemiciclo"
+                >
+                  <button
+                    type="button"
+                    data-view="3d"
+                    class="active"
+                    aria-pressed="true"
+                  >
+                    3D
+                  </button>
+                  <button type="button" data-view="plano" aria-pressed="false">
+                    Plano
+                  </button>
+                  <button
+                    type="button"
+                    id="view-toggle"
+                    data-view="listado"
+                    aria-pressed="false"
+                  >
+                    Listado
+                  </button>
+                </div>
+                <span id="scene-status" class="scene-status" role="status"
+                  >La vista 3D se carga al acercarte al hemiciclo.</span
+                >
+              </div>
+              <div id="scene-shell" class="scene-shell" hidden>
+                <div
+                  id="scene-container"
+                  class="scene-container"
+                  tabindex="0"
+                  aria-label="Hemiciclo 3D interactivo. Usa las flechas para girar y los botones para acercar o alejar."
+                ></div>
+                <div class="scene-overlay">
+                  <span id="scene-caption"></span
+                  ><span id="scene-hover" aria-live="polite"></span>
+                </div>
+                <div
+                  class="scene-controls"
+                  role="group"
+                  aria-label="Controles de vista 3D"
+                >
+                  <button
+                    type="button"
+                    data-scene-action="in"
+                    aria-label="Acercar"
+                  >
+                    +
+                  </button>
+                  <button
+                    type="button"
+                    data-scene-action="out"
+                    aria-label="Alejar"
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    data-scene-action="reset"
+                    aria-label="Restablecer vista"
+                  >
+                    ↺
+                  </button>
+                </div>
+              </div>
+              <p id="scene-instructions" class="scene-instructions" hidden>
+                Arrastra para girar · Usa los botones para acercar · En pantalla
+                táctil, desliza para explorar
+              </p>
               <div class="hemicycle-wrap" id="hemicycle-wrap">
                 <div
                   id="hemicycle"

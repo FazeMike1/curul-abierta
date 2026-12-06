@@ -61,7 +61,7 @@
     party: "",
     selected: null,
     tab: "resumen",
-    list: false,
+    view: "3d",
     category: "all",
     govCategory: "all",
     recordQuery: "",
@@ -281,6 +281,97 @@
     state.tab = "resumen";
     renderPeople();
     renderProfile();
+    const profile = el("profile");
+    if (
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+      profile.animate
+    ) {
+      profile.animate(
+        [
+          { opacity: 0.5, transform: "translateY(5px)" },
+          { opacity: 1, transform: "translateY(0)" },
+        ],
+        { duration: 230, easing: "ease-out" },
+      );
+    }
+    if (window.matchMedia("(max-width: 620px)").matches) {
+      profile.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+        block: "nearest",
+      });
+    }
+  }
+  let scene = null;
+  let sceneLoading = null;
+  let sceneFailed = false;
+  let latestSeats = [];
+  function applyView() {
+    const ready3d = state.view === "3d" && scene && !sceneFailed;
+    el("scene-shell").hidden = !ready3d;
+    el("scene-instructions").hidden = !ready3d;
+    el("hemicycle-wrap").hidden = ready3d || state.view === "listado";
+    el("people-list").hidden = state.view !== "listado";
+    document.querySelectorAll("[data-view]").forEach((button) => {
+      const active = button.dataset.view === state.view;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    el("scene-caption").textContent =
+      state.chamber === "camara"
+        ? "Cámara · posiciones del plano oficial con modelado ilustrativo"
+        : "Senado · distribución esquemática por partido";
+    if (ready3d) requestAnimationFrame(() => scene.resize());
+  }
+  function updateScene() {
+    if (scene && !sceneFailed)
+      scene.update({
+        chamber: state.chamber,
+        seats: latestSeats,
+        selectedId: state.selected?.id,
+      });
+    applyView();
+  }
+  function unavailable() {
+    sceneFailed = true;
+    state.view = "plano";
+    const button3d = document.querySelector('[data-view="3d"]');
+    button3d.disabled = true;
+    button3d.title = "Vista 3D no disponible en este navegador";
+    el("scene-status").textContent =
+      "Vista 3D no disponible. Puedes explorar el plano y el listado.";
+    applyView();
+  }
+  function loadScene() {
+    if (scene || sceneFailed) return Promise.resolve();
+    if (sceneLoading) return sceneLoading;
+    el("scene-status").textContent =
+      "Cargando vista 3D. Mientras tanto, puedes explorar el plano.";
+    sceneLoading = import("./hemicycle-3d.js")
+      .then(({ createHemicycleScene }) => {
+        el("scene-shell").hidden = false;
+        scene = createHemicycleScene({
+          container: el("scene-container"),
+          onSelect: (id) => {
+            const person = people.find((item) => item.id === id);
+            if (person) selectPerson(person);
+          },
+          onHover: (seat) => {
+            el("scene-hover").textContent = seat?.name || "";
+          },
+          onUnavailable: unavailable,
+        });
+        if (!scene || sceneFailed) {
+          unavailable();
+          return;
+        }
+        el("scene-status").textContent =
+          "Selecciona una curul o usa el plano y el listado.";
+        updateScene();
+      })
+      .catch(unavailable);
+    return sceneLoading;
   }
   function renderPeople() {
     const members = byChamber();
@@ -315,61 +406,69 @@
     if (remaining) rows[rows.length - 1] += remaining;
     const chart = el("hemicycle");
     chart.replaceChildren();
-    let offset = 0;
-    if (state.chamber === "camara" && coverage.roomSeats?.length) {
-      const mapped = sorted.filter((person) => person.seat);
-      for (const person of mapped) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "seat";
-        button.classList.toggle("selected", person === state.selected);
-        button.classList.toggle("filtered", !matchesPerson(person));
-        button.style.left = `${4 + 0.92 * person.seat.x}%`;
-        button.style.top = `${4 + 0.92 * person.seat.y}%`;
-        button.style.setProperty("--seat-color", colorFor(person.party));
-        button.style.width = "14px";
-        button.style.height = "14px";
-        button.style.borderWidth = "2px";
-        button.setAttribute(
-          "aria-label",
-          `${person.name}, ${person.party || "partido sin dato verificado"}`,
+    const isPhysical = state.chamber === "camara" && coverage.roomSeats?.length;
+    const positions = [];
+    if (isPhysical) {
+      sorted
+        .filter((person) => person.seat)
+        .forEach((person) =>
+          positions.push({
+            person,
+            x: 4 + 0.92 * person.seat.x,
+            y: 4 + 0.92 * person.seat.y,
+          }),
         );
-        button.addEventListener("click", () => selectPerson(person));
-        chart.append(button);
-      }
-    } else
+    } else {
+      let offset = 0;
       rows.forEach((count, row) => {
         const step = rows.length <= 1 ? 0 : row / (rows.length - 1);
-        const rx = 17 + step * 30,
-          ry = 23 + step * 66;
+        const rx = 17 + step * 30;
+        const ry = 23 + step * 66;
         for (let index = 0; index < count; index++) {
           const person = sorted[offset++];
           const angle =
             count === 1
               ? Math.PI / 2
               : Math.PI - (index / (count - 1)) * Math.PI;
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "seat";
-          button.classList.toggle("selected", person === state.selected);
-          button.classList.toggle("filtered", !matchesPerson(person));
-          button.style.left = `${50 + rx * Math.cos(angle)}%`;
-          button.style.top = `${95 - ry * Math.sin(angle)}%`;
-          button.style.setProperty("--seat-color", colorFor(person.party));
-          if (members.length > 65) {
-            button.style.width = "14px";
-            button.style.height = "14px";
-            button.style.borderWidth = "2px";
-          }
-          button.setAttribute(
-            "aria-label",
-            `${person.name}, ${person.party || "partido sin dato verificado"}`,
-          );
-          button.addEventListener("click", () => selectPerson(person));
-          chart.append(button);
+          positions.push({
+            person,
+            x: 50 + rx * Math.cos(angle),
+            y: 95 - ry * Math.sin(angle),
+          });
         }
       });
-    const isPhysical = state.chamber === "camara" && coverage.roomSeats?.length;
+    }
+    latestSeats = positions.map(({ person, x, y }) => ({
+      id: person.id,
+      name: person.name,
+      party: person.party || "Sin dato verificado",
+      color: colorFor(person.party),
+      x,
+      y,
+      matches: matchesPerson(person),
+      seatNumber: person.seat?.id,
+    }));
+    positions.forEach(({ person, x, y }) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "seat";
+      button.classList.toggle("selected", person === state.selected);
+      button.classList.toggle("filtered", !matchesPerson(person));
+      button.style.left = `${x}%`;
+      button.style.top = `${y}%`;
+      button.style.setProperty("--seat-color", colorFor(person.party));
+      if (members.length > 65) {
+        button.style.width = "14px";
+        button.style.height = "14px";
+        button.style.borderWidth = "2px";
+      }
+      button.setAttribute(
+        "aria-label",
+        `${person.name}, ${person.party || "partido sin dato verificado"}`,
+      );
+      button.addEventListener("click", () => selectPerson(person));
+      chart.append(button);
+    });
     document.querySelector(".podium").hidden = !!isPhysical;
     document.querySelector(".schematic").innerHTML = isPhysical
       ? 'Ubicación según el <a href="https://www.camara.gov.co/salon-eliptico-3/" target="_blank" rel="noopener noreferrer">plano oficial del Salón Elíptico</a>, legislatura 2026–2027. Usa el listado para consultar todos los perfiles.'
@@ -414,12 +513,7 @@
       keyItem.innerHTML = `<span class="legend-dot" style="--seat-color:${colorFor(current.party)}"></span>${escape(current.party || "Sin dato verificado")}`;
       legend.append(keyItem);
     }
-    el("hemicycle-wrap").hidden = state.list;
-    list.hidden = !state.list;
-    el("view-toggle").setAttribute("aria-pressed", String(state.list));
-    el("view-toggle").lastElementChild.textContent = state.list
-      ? "Ver hemiciclo"
-      : "Ver listado";
+    updateScene();
   }
   function renderProfile() {
     const person = state.selected,
@@ -436,7 +530,7 @@
       .join("")
       .toUpperCase();
     const portrait = person.photo
-      ? `<img class="profile-photo" src="${escape(person.photo)}" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="avatar" hidden>${escape(initials)}</span>`
+      ? `<span class="portrait-wrap"><span class="avatar" aria-hidden="true">${escape(initials)}</span><img class="profile-photo" src="${escape(person.photo)}" alt="" onload="this.classList.add('loaded')" onerror="this.remove()"></span>`
       : `<span class="avatar" aria-hidden="true">${escape(initials)}</span>`;
     const tab = state.tab;
     const attendance = person.attendance || [],
@@ -585,10 +679,40 @@
     state.query = event.target.value;
     renderPeople();
   });
-  el("view-toggle").addEventListener("click", () => {
-    state.list = !state.list;
-    renderPeople();
+  document.querySelectorAll("[data-view]").forEach((button) =>
+    button.addEventListener("click", () => {
+      state.view = button.dataset.view;
+      applyView();
+      if (state.view === "3d") loadScene();
+    }),
+  );
+  document.querySelectorAll("[data-scene-action]").forEach((button) =>
+    button.addEventListener("click", () => {
+      if (!scene) return;
+      if (button.dataset.sceneAction === "in") scene.zoom(1);
+      if (button.dataset.sceneAction === "out") scene.zoom(-1);
+      if (button.dataset.sceneAction === "reset") scene.reset();
+    }),
+  );
+  el("scene-container").addEventListener("keydown", (event) => {
+    if (!scene) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      scene.rotate(event.key === "ArrowLeft" ? -1 : 1);
+    }
   });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          loadScene();
+        }
+      },
+      { rootMargin: "350px" },
+    );
+    observer.observe(el("congreso"));
+  } else loadScene();
   document.querySelectorAll("[data-category]").forEach((button) =>
     button.addEventListener("click", () => {
       state.category = button.dataset.category;
