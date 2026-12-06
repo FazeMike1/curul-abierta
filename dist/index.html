@@ -20,6 +20,8 @@
     <script src="data.js" defer></script>
     <script src="coverage.js" defer></script>
     <script src="senate-recent.js" defer></script>
+    <script src="obligaciones-data.js" defer></script>
+    <script src="obligaciones.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -43,7 +45,8 @@
           class="navigation"
           aria-label="Navegación principal"
         >
-          <a href="#asistencia">Asistencia</a><a href="#congreso">Congreso</a
+          <a href="#seguimiento">Seguimiento</a
+          ><a href="#asistencia">Asistencia</a><a href="#congreso">Congreso</a
           ><a href="#decisiones">Decisiones</a><a href="#gobierno">Gobierno</a
           ><a href="#fuentes">Fuentes</a>
         </nav>
@@ -126,6 +129,86 @@
             >
               Ver más
             </button>
+          </div>
+        </div>
+      </section>
+      <section
+        class="section trace-section"
+        id="seguimiento"
+        aria-labelledby="trace-title"
+      >
+        <div class="wrap">
+          <div class="trace-heading">
+            <div>
+              <p class="eyebrow dark">De la decisión a su ejecución</p>
+              <h2 id="trace-title">
+                Seguimiento de ejecución<span class="period">.</span>
+              </h2>
+            </div>
+            <p>
+              Consulta qué se decidió, qué documentos se han publicado y qué
+              sigue pendiente de comprobar.
+            </p>
+          </div>
+          <div class="trace-promise">
+            <span aria-hidden="true">◉</span>
+            <p>
+              <strong>Rastro documental</strong
+              ><span
+                >Hitos, avances y fuentes oficiales en un mismo lugar.</span
+              >
+            </p>
+          </div>
+          <div class="trace-workspace">
+            <aside class="trace-catalog" aria-label="Catálogo de seguimientos">
+              <div class="trace-catalog__heading">
+                <div>
+                  <h3>Casos en seguimiento</h3>
+                  <span id="trace-count" aria-live="polite"></span>
+                </div>
+              </div>
+              <label class="field-search trace-search"
+                ><span class="search-icon" aria-hidden="true"></span
+                ><span class="sr-only">Buscar casos de seguimiento</span
+                ><input
+                  type="search"
+                  id="trace-search"
+                  placeholder="Buscar ley, tema o entidad"
+              /></label>
+              <div class="trace-catalog__filters">
+                <label for="trace-filter">Tema</label
+                ><select id="trace-filter">
+                  <option value="">Todos los temas</option>
+                </select>
+              </div>
+              <div class="trace-catalog__actions">
+                <button
+                  type="button"
+                  id="trace-saved"
+                  class="trace-action"
+                  aria-pressed="false"
+                >
+                  Solo mis seguimientos</button
+                ><button type="button" id="trace-clear" class="trace-clear">
+                  Limpiar filtros
+                </button>
+              </div>
+              <div
+                id="trace-cases"
+                class="trace-cases"
+                aria-live="polite"
+              ></div>
+            </aside>
+            <div
+              id="trace-detail"
+              class="trace-detail"
+              tabindex="-1"
+              aria-live="polite"
+            >
+              <p class="trace-empty">
+                Selecciona un caso para explorar sus documentos.
+              </p>
+            </div>
           </div>
         </div>
       </section>

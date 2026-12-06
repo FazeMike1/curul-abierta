@@ -29,6 +29,17 @@
     /^https?:\/\//i.test(String(value || "")) ? escape(value) : "#fuentes";
   const sourceLink = (url, label = "Ver fuente oficial") =>
     `<a href="${validUrl(url)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`;
+  function trackingLinks(recordId) {
+    const cases = (window.CURUL_OBLIGACIONES?.cases || []).filter((item) =>
+      Array.isArray(item.recordIds) && item.recordIds.includes(recordId),
+    );
+    return cases.map((item) => {
+      const url = new URL(location.href);
+      url.searchParams.set("obligacion", item.id);
+      url.hash = "seguimiento";
+      return `<a href="${escape(url.href)}" aria-label="Seguir ejecución: ${escape(item.title)}">Seguir ejecución${cases.length > 1 ? ` · ${escape(item.title)}` : ""}</a>`;
+    }).join("");
+  }
   const people = (coverage.people || []).map((person) => ({ ...person }));
   for (const selected of data.people || []) {
     const words = normalize(selected.name)
@@ -681,7 +692,7 @@
         ${item.status ? `<p class="news-outcome">${escape(item.status)}</p>` : ""}
         ${item.metrics?.length ? `<div class="news-metrics">${item.metrics.map((metric) => `<span><strong>${escape(metric.value)}</strong> ${escape(metric.label)}</span>`).join("")}</div>` : ""}
         ${item.detail ? `<details><summary>Ver contexto</summary><p>${escape(item.detail)}</p></details>` : ""}
-        <div class="news-references">${sourceLink(item.source, item.sourceLabel || "Fuente oficial")}${referenceLinks}</div>
+        <div class="news-references">${sourceLink(item.source, item.sourceLabel || "Fuente oficial")}${referenceLinks}${trackingLinks(item.id)}</div>
       </article>`;
           })
           .join("")
@@ -710,7 +721,7 @@
     el("government-records").innerHTML = records
       .map(
         (item) =>
-          `<article class="record-card gov-record"><span class="record-type">${escape(categoryNames[item.category])} ${item.status ? `· ${escape(item.status)}` : ""}</span><h3>${escape(item.title)}</h3><p>${escape(item.subtitle || "")}</p>${item.metrics?.length ? `<div class="metric-row">${item.metrics.map((metric) => `<div><strong>${escape(metric.value)}</strong><small>${escape(metric.label)}</small></div>`).join("")}</div>` : ""}<details><summary>Ver contexto</summary><p>${escape(item.detail || "")}</p></details><div class="record-meta"><span>${escape(item.agency || "Fuente oficial")}${item.date ? ` · ${escape(date(item.date))}` : ""}</span>${sourceLink(item.source, "Ver fuente")}</div></article>`,
+          `<article class="record-card gov-record"><span class="record-type">${escape(categoryNames[item.category])} ${item.status ? `· ${escape(item.status)}` : ""}</span><h3>${escape(item.title)}</h3><p>${escape(item.subtitle || "")}</p>${item.metrics?.length ? `<div class="metric-row">${item.metrics.map((metric) => `<div><strong>${escape(metric.value)}</strong><small>${escape(metric.label)}</small></div>`).join("")}</div>` : ""}<details><summary>Ver contexto</summary><p>${escape(item.detail || "")}</p></details><div class="record-meta"><span>${escape(item.agency || "Fuente oficial")}${item.date ? ` · ${escape(date(item.date))}` : ""}</span>${sourceLink(item.source, "Ver fuente")}</div>${trackingLinks(item.id) ? `<div class="news-references">${trackingLinks(item.id)}</div>` : ""}</article>`,
       )
       .join("");
     document
