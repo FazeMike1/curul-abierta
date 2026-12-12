@@ -1,0 +1,22 @@
+# Datos crudos y privados: PDF del CNE con cédulas completas, Parquet de la Registraduría,
+# base del historial y registros. NUNCA deben subirse.
+data/
+
+# Temporales de los scripts
+__pycache__/
+*.pyc
+*.part
+*.respaldo
+*.tmp.out
+*.tmp.err
+
+# Herramientas
+node_modules/
+.wrangler/
+.env
+.env.*
+
+# Sistema
+Thumbs.db
+desktop.ini
+.DS_Store

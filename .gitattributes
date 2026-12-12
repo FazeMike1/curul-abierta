@@ -1,0 +1,7 @@
+# Saltos de línea LF en todas partes: el hash CSP del <script> en línea de dist/index.html
+# depende de los bytes exactos, y una conversión a CRLF lo invalidaría.
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.ps1 text eol=lf

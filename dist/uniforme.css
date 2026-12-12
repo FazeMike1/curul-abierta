@@ -1,0 +1,58 @@
+:root{--ink:#15243e;--green:#f6f6f1;--deep:#fff;--paper:#f6f6f1;--white:#15243e;--gold:#3152d2;--muted:#536278;--line:#dbe1e8;--site-paper:#f6f6f1;--site-ink:#15243e;--site-blue:#3152d2}
+body,button,input,select,textarea{font-family:'DM Sans',sans-serif}
+main h1,main h2,main h3,main h4,main h5{font-family:'DM Sans',sans-serif;letter-spacing:-.035em}
+main h1,main .section-heading h2,main .news-header h1,main .sources-intro h2{font-size:clamp(2.25rem,4vw,3.5rem);line-height:1.08;font-weight:700}
+main h3{font-size:clamp(1.2rem,2vw,1.5rem);line-height:1.25}
+:is(main > .section.wrap, #decisiones, #seguimiento){background:#fff;color:#15243e;border:1px solid #e0e4e8;box-shadow:0 8px 30px #15243e0a}
+:is(main > .section.wrap, #decisiones, #seguimiento) :is(p,small,span,li,td,th,label,summary,strong,h1,h2,h3,h4,h5){color:#15243e;text-shadow:none}
+:is(main > .section.wrap, #decisiones, #seguimiento) :is(a,.eyebrow,.period){color:#3152d2;text-shadow:none}
+:is(main > .section.wrap, #decisiones, #seguimiento) :is(.section-heading > p,.section-footnote,.map-meta,.attendance-context){color:#536278}
+:is(main > .section.wrap, #decisiones, #seguimiento) :is(.chamber-card,.chamber-main,.profile,.fact,.costs-panel,.costs-chamber,.contracts-panel,.contract-card,.gov-card,.gov-icon,.investment-block,.transport-card,.transport-note,.transport-schedule-record,.transport-contract,.transport-more,.record-card,.bill-card,.trace-promise,.trace-catalog,.trace-case,.trace-detail,.trace-case__status,.trace-note,.trace-fact,.trace-evidence__item,.attendance-metadata,.podium){background:#f8f9fb;color:#15243e;border-color:#dbe1e8;box-shadow:none}
+:is(main > .section.wrap, #decisiones, #seguimiento) :is(.field-search,.party-select,.segment,.view-switch,.attendance-tabs){background:#edf1f7;color:#15243e;border-color:#dbe1e8}
+:is(main > .section.wrap, #decisiones, #seguimiento) :is(input,select,textarea){background:#fff;color:#15243e;border-color:#bdc9d8}
+:is(main > .section.wrap, #decisiones, #seguimiento) :is(input,textarea)::placeholder{color:#64748b}
+:is(main > .section.wrap, #decisiones, #seguimiento) button{font-family:'DM Sans',sans-serif;color:#183153;border-color:#cbd5e1}
+:is(main > .section.wrap, #decisiones, #seguimiento) button:is(.active,[aria-selected="true"],[aria-pressed="true"]){background:#3152d2;color:#fff;border-color:#3152d2}
+:is(main > .section.wrap, #decisiones, #seguimiento) button:is(.active,[aria-selected="true"],[aria-pressed="true"]) *{color:#fff}
+:is(main > .section.wrap, #decisiones, #seguimiento) :is(.spending-bar,.attendance-bar,.costs-progress){background:#dce5ef}
+:is(main > .section.wrap, #decisiones, #seguimiento) :is(.scene-shell,.scene-container){background:#101a2b}
+:is(main > .section.wrap, #decisiones, #seguimiento) .scene-shell :is(span,p,button){color:#fff}
+:is(main > .section.wrap, #decisiones, #seguimiento) .costs-panel > div:first-child:not(.costs-summary){color:#536278;border-color:#dbe1e8}
+:is(main > .section.wrap, #decisiones, #seguimiento) .costs-panel > div:first-child:not(.costs-summary) button{background:#edf1f7;color:#183153;border-color:#cbd5e1}
+main :is(a,button,input,select,summary):focus-visible{outline:3px solid #3152d2;outline-offset:3px}
+@media(max-width:700px){main h1,main .section-heading h2,main .news-header h1,main .sources-intro h2{font-size:2.15rem}:is(main > .section.wrap, #decisiones, #seguimiento){border-radius:16px}}
+
+#decisiones{background:#fff;color:#15243e}
+#decisiones .news-card{background:#f8f9fb;border-color:#dbe1e8;color:#15243e}
+#decisiones .record-card :is(p,span,strong,small,h2,h3,h4){color:#15243e}
+#decisiones .record-card a,#decisiones .eyebrow,#decisiones .period{color:#3152d2}
+main > .section.wrap .costs-panel > div:first-child:not(.costs-summary) a{color:#3152d2}
+main :is(h1,h2,h3,h4,h5,h6){font-family:'DM Sans',sans-serif !important}
+:is(#mapa-panel,#comparar-panel,#historial-panel,#decisiones > .wrap,#fuentes > .wrap){width:min(1392px,calc(100% - 80px));margin:30px auto 54px;padding:clamp(36px,5vw,76px);background:#fff;border:1px solid #e0e4e8;border-radius:24px;box-shadow:0 8px 30px #15243e0a;color:#15243e}
+:is(#mapa-panel,#comparar-panel,#historial-panel) :is(h1,h2:first-child){font-family:'DM Sans',sans-serif !important;letter-spacing:-.035em}
+:is(#mapa-panel,#comparar-panel,#historial-panel) h1{font-size:clamp(2.25rem,4vw,3.5rem);line-height:1.08;font-weight:700}
+#decisiones{background:transparent}
+#decisiones > .wrap{padding:clamp(36px,5vw,76px)}
+@media(max-width:700px){:is(#mapa-panel,#comparar-panel,#historial-panel,#decisiones > .wrap,#fuentes > .wrap){width:calc(100% - 24px);padding:24px 18px;margin:16px auto 32px;border-radius:16px}:is(#mapa-panel,#comparar-panel,#historial-panel) h1{font-size:2.15rem}}
+:is(#mapa,#comparar,#historial){padding-top:0;padding-bottom:0}
+
+#seguimiento{background:transparent;color:#15243e;padding:0}
+#seguimiento > .wrap,#acerca{width:min(1392px,calc(100% - 80px));margin:30px auto 54px;padding:clamp(36px,5vw,76px);background:#fff;border:1px solid #e0e4e8;border-radius:24px;box-shadow:0 8px 30px #15243e0a;color:#15243e}
+#acerca :is(h2,p,span){color:#15243e;text-shadow:none}
+#acerca .eyebrow{color:#3152d2}
+#acerca .button-outline{color:#3152d2;border-color:#3152d2}
+#acerca .button-gold{background:#3152d2;color:#fff}
+main > section :is(h1,h2,h3):first-of-type:is(#bill-catalog-title,#transport-works-title,#trace-title,#attendance-title){font-size:clamp(2.25rem,4vw,3.5rem);font-weight:700;line-height:1.08;color:#15243e}
+:is(#inicio-panel,#mapa,#comparar,#historial) h1, #acerca .hero-copy > h2, #fuentes .sources-intro h2{font-size:clamp(2.25rem,4vw,3.5rem);font-weight:700;line-height:1.08;color:#15243e}
+#seguimiento :is(.trace-heading h2,.trace-heading p,.trace-promise p,.trace-promise strong,.trace-promise span){color:#15243e;text-shadow:none}
+#seguimiento .trace-heading .eyebrow,#seguimiento .trace-heading .period{color:#3152d2}
+@media(max-width:700px){#seguimiento > .wrap,#acerca{width:calc(100% - 24px);padding:24px 18px;margin:16px auto 32px;border-radius:16px}}
+:is(main > .section.wrap,#decisiones,#seguimiento) button{background:#edf1f7 !important;color:#183153 !important;border:1px solid #cbd5e1 !important}
+:is(main > .section.wrap,#decisiones,#seguimiento) button :is(span,strong,small){color:#183153 !important}
+:is(main > .section.wrap,#decisiones,#seguimiento) button:is(.active,.is-active,[aria-selected="true"],[aria-pressed="true"]){background:#3152d2 !important;color:#fff !important;border-color:#3152d2 !important}
+:is(main > .section.wrap,#decisiones,#seguimiento) button:is(.active,.is-active,[aria-selected="true"],[aria-pressed="true"]) :is(span,strong,small){color:#fff !important}
+:is(main > .section.wrap,#decisiones,#seguimiento) a:not(.button){color:#3152d2 !important}
+
+:is(#mapa,#comparar,#historial) :is(h2,h3),main :is(.history-card,.compare-card,.map-card,.contract-card,.transport-card,.bill-card,.gov-card,.trace-case,.trace-detail,.news-card,.costs-chamber) :is(h2,h3,h4){font-size:clamp(1.25rem,1.8vw,1.5rem);line-height:1.25;font-weight:700}
+:is(#mapa,#comparar,#historial) :is(h2,h3),main :is(.history-card,.compare-card,.map-card,.contract-card,.transport-card,.bill-card,.gov-card,.trace-case,.trace-detail,.news-card,.costs-chamber) :is(h2,h3,h4){font-size:clamp(1.25rem,1.8vw,1.5rem) !important;line-height:1.25 !important;font-weight:700 !important}
+#mapa h1{color:#15243e !important}

@@ -1,0 +1,1889 @@
+{
+  "retrievedAt": "2026-12-11",
+  "coverage": "Selección de proyectos presentes en Decisiones. Los estados corresponden a las fechas y fuentes indicadas en cada ficha.",
+  "projects": [
+    {
+      "id": "choco-254-2026-camara",
+      "title": "Chocó, territorio megadiverso",
+      "number": "254 de 2026 Cámara",
+      "senateNumber": null,
+      "houseNumber": "254/2026",
+      "authors": [
+        "Astrid Sánchez Montes de Oca",
+        "Elizabeth Jay-Pang Díaz",
+        "Ana Paola García Soto"
+      ],
+      "status": {
+        "label": "Aprobado en primer debate según comunicado de Cámara",
+        "date": "2026-12-05",
+        "url": "https://www.camara.gov.co/choco-territorio-megadiverso-avanza-iniciativa-para-proteger-su-riqueza-natural-y-cultural/"
+      },
+      "stages": [
+        {
+          "label": "Radicación en Cámara",
+          "date": "2026-08-20",
+          "body": "Proyecto asignado a la Comisión Quinta de Cámara.",
+          "url": "https://www.camara.gov.co/choco-territorio-megadiverso/"
+        },
+        {
+          "label": "Ponencia positiva para primer debate",
+          "date": null,
+          "body": "Gaceta 1759 de 2026. El orden del día identifica como ponente a Jorge Armando Figueroa Angarita.",
+          "url": "https://www.camara.gov.co/wp-content/uploads/2026/11/ORDEN-DEL-DIA-MARTES-01-DE-DICIEMBRE-DE-2026-PL.pdf#page=2"
+        },
+        {
+          "label": "Primer debate aprobado",
+          "date": null,
+          "body": "La Cámara informó la aprobación el 5 de diciembre de 2026. El comunicado no precisa la fecha de la votación.",
+          "url": "https://www.camara.gov.co/choco-territorio-megadiverso-avanza-iniciativa-para-proteger-su-riqueza-natural-y-cultural/"
+        }
+      ],
+      "votes": [],
+      "sources": [
+        {
+          "label": "Expediente de Cámara",
+          "url": "https://www.camara.gov.co/choco-territorio-megadiverso/"
+        },
+        {
+          "label": "Comunicado de Cámara",
+          "url": "https://www.camara.gov.co/choco-territorio-megadiverso-avanza-iniciativa-para-proteger-su-riqueza-natural-y-cultural/"
+        }
+      ],
+      "decisionIds": [
+        "choco-megadiverso-comunicado-2026-12-05"
+      ]
+    },
+    {
+      "id": "adicion-presupuesto-401-2026-camara",
+      "senateFeedId": "10152",
+      "title": "Adición al Presupuesto General de la Nación de 2026",
+      "number": "401 de 2026 Cámara · 280 de 2026 Senado",
+      "senateNumber": "280/2026",
+      "houseNumber": "401/2026",
+      "authors": [
+        "Miguel Gómez Martínez, ministro de Hacienda"
+      ],
+      "status": {
+        "label": "Sancionada como Ley 2642 de 2026",
+        "date": "2026-12-01",
+        "url": "https://dapre.presidencia.gov.co/normativa/normativa/LEY%20No.%202642%20DEL%2001%20DE%20DICIEMBRE%20DE%202026.pdf"
+      },
+      "stages": [
+        {
+          "label": "Radicación en Cámara",
+          "date": "2026-09-25",
+          "body": "Proyecto presentado por el ministro de Hacienda Miguel Gómez Martínez.",
+          "url": "https://www.camara.gov.co/wp-content/uploads/2026/10/Adicion-Presupuestal-2026/Comision-Cuarta-Constitucional-Permanente/Ponencia-para-Primer-Debate.pdf#page=2"
+        },
+        {
+          "label": "Primer debate aprobado",
+          "date": "2026-11-04",
+          "body": "Comisiones terceras y cuartas conjuntas.",
+          "url": "https://www.senado.gov.co/index.php/el-senado/noticias/7702-municipios-pdet-recibirian-5-7-billones-de-regalias-en-2027-y-2028"
+        },
+        {
+          "label": "Segundo debate aprobado en Senado",
+          "date": "2026-11-24",
+          "body": "La ficha del Senado registra la aprobación de segundo debate.",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10204"
+        },
+        {
+          "label": "Segundo debate aprobado en Cámara",
+          "date": "2026-11-25",
+          "body": "La ficha del Senado registra la aprobación de segundo debate en Cámara.",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10204"
+        },
+        {
+          "label": "Sanción presidencial",
+          "date": "2026-12-01",
+          "body": "Ley 2642 del 1 de diciembre de 2026.",
+          "url": "https://dapre.presidencia.gov.co/normativa/normativa/LEY%20No.%202642%20DEL%2001%20DE%20DICIEMBRE%20DE%202026.pdf"
+        }
+      ],
+      "votes": [
+        {
+          "id": "senado-adicion-presupuesto-401-2026-camara-8629",
+          "label": "Registros nominales de la sesión del Senado",
+          "date": "2026-11-24",
+          "body": "Plenaria del Senado",
+          "url": "https://app.senado.gov.co/backend/api/public/v1/votes?format=json&start_at=2026-11-24&end_at=2026-11-24",
+          "note": "La fuente agrupa registros por proyecto y sesión. No identifica la proposición o ronda a la que corresponde cada registro ni acredita por sí sola un resultado final de la iniciativa.",
+          "rollCall": [
+            {
+              "name": "Henríquez Pinedo Honorio Miguel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Agudelo García Ana Paola",
+              "vote": "Sí"
+            },
+            {
+              "name": "Amaya Rodríguez John Edickson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Amín Saleme Fabio Raúl",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barguil Assis David Alejandro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barreto Castillo Miguel Ángel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barreto Triana Santiago",
+              "vote": "Sí"
+            },
+            {
+              "name": "Baute González Gonzalo Dimas",
+              "vote": "Sí"
+            },
+            {
+              "name": "Benavides Solarte Diela Liliana",
+              "vote": "Sí"
+            },
+            {
+              "name": "Bernal Rincon Zandra María",
+              "vote": "Sí"
+            },
+            {
+              "name": "Besaile Fayad John Moisés",
+              "vote": "Sí"
+            },
+            {
+              "name": "Blel Scaff Nadia Georgette",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cabrales Baquero Enrique",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cadavid Márquez Hernán Dario",
+              "vote": "Sí"
+            },
+            {
+              "name": "Caicedo Callejas Juan Fernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Carrillo Mendoza Wilmer Ramiro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Castellanos Rodríguez Sara Jimena",
+              "vote": "Sí"
+            },
+            {
+              "name": "Deluque Zuleta Alfredo Rafael",
+              "vote": "Sí"
+            },
+            {
+              "name": "DÍaz Mateus Luis Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "EnrÍquez Caicedo Carlos Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Escobar Ortíz Wilder Iberson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Espinal Ramírez Juan Fernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Espinosa Oliver Héctor Olimpo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Farelo Daza Carlos Mario",
+              "vote": "Sí"
+            },
+            {
+              "name": "Forero Molina Andrés Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Fortich Sánchez Laura Ester",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gallego Arroyave Leonardo de Jesús",
+              "vote": "Sí"
+            },
+            {
+              "name": "Garcés Aljure Christian Munir",
+              "vote": "Sí"
+            },
+            {
+              "name": "Garcés Rojas Juan Carlos",
+              "vote": "Sí"
+            },
+            {
+              "name": "García Gómez Juan Carlos",
+              "vote": "Sí"
+            },
+            {
+              "name": "García Soto Ana Paola",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Medina José Nicolás",
+              "vote": "Sí"
+            },
+            {
+              "name": "Guevara Villabón Carlos Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Hurtado Sánchez Norma",
+              "vote": "Sí"
+            },
+            {
+              "name": "Lobo Chinchilla Didier",
+              "vote": "Sí"
+            },
+            {
+              "name": "Lopera Monsalve MarÍa Eugenia",
+              "vote": "Sí"
+            },
+            {
+              "name": "López Rodríguez Nelson Javier",
+              "vote": "Sí"
+            },
+            {
+              "name": "Meisel Vergara Carlos Manuel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Mejía Nuñez Luis Alfonso",
+              "vote": "Sí"
+            },
+            {
+              "name": "Monedero Rivera Álvaro Henry",
+              "vote": "Sí"
+            },
+            {
+              "name": "Nieto Loaiza Rafael",
+              "vote": "Sí"
+            },
+            {
+              "name": "Noreña Arboleda María Irma",
+              "vote": "Sí"
+            },
+            {
+              "name": "Padilla Villarraga Andrea",
+              "vote": "Sí"
+            },
+            {
+              "name": "Peralta Epieyú Martha Isabel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Posada Caicedo María Clara",
+              "vote": "Sí"
+            },
+            {
+              "name": "Pulgar Daza Yessid Enrique",
+              "vote": "Sí"
+            },
+            {
+              "name": "Quintero Cardona Esteban",
+              "vote": "Sí"
+            },
+            {
+              "name": "Racero Mayorca David Ricardo",
+              "vote": "No"
+            },
+            {
+              "name": "Sánchez León Óscar Hernán",
+              "vote": "Sí"
+            },
+            {
+              "name": "Torres Villalba Camilo Andrés",
+              "vote": "Sí"
+            },
+            {
+              "name": "Vargas Torrado Alix Yirley",
+              "vote": "Sí"
+            },
+            {
+              "name": "Vargas Valdeleón Gersson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Zuleta Murgas Claudia Margarita",
+              "vote": "Sí"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Expediente de Cámara",
+          "url": "https://www.camara.gov.co/modificacion-del-presupuesto-general-de-la-nacion/"
+        },
+        {
+          "label": "Ponencia primer debate",
+          "url": "https://www.camara.gov.co/wp-content/uploads/2026/10/Adicion-Presupuestal-2026/Comision-Cuarta-Constitucional-Permanente/Ponencia-para-Primer-Debate.pdf#page=2"
+        },
+        {
+          "label": "Ley firmada",
+          "url": "https://dapre.presidencia.gov.co/normativa/normativa/LEY%20No.%202642%20DEL%2001%20DE%20DICIEMBRE%20DE%202026.pdf"
+        },
+        {
+          "label": "Prensa Senado",
+          "url": "https://www.senado.gov.co/index.php/el-senado/noticias/7768-senado-aprobo-adicion-al-presupuesto-con-recursos-para-colombia-mayor"
+        }
+      ],
+      "decisionIds": [
+        "ley-2642-adicion-presupuestal-2026"
+      ]
+    },
+    {
+      "id": "rescate-economico-477-2026-camara",
+      "title": "Ley de Rescate Económico",
+      "number": "477 de 2026 Cámara · 328 de 2026 Senado",
+      "senateNumber": "328/2026",
+      "houseNumber": "477/2026",
+      "authors": [
+        "Miguel Gómez Martínez, ministro de Hacienda"
+      ],
+      "status": {
+        "label": "Aprobado en primer debate · pendiente de plenarias",
+        "date": "2026-12-09",
+        "url": "https://www.camara.gov.co/wp-content/uploads/2026/12/proyectos-ley/publicaciones/proyecto-36548/PONENTES-SEGUNDO-DEBATE-LEY-DE-RESCATE.pdf#page=1"
+      },
+      "stages": [
+        {
+          "label": "Radicación en Cámara",
+          "date": "2026-10-29",
+          "body": "Proyecto presentado por el ministro de Hacienda. Gaceta 1717 de 2026.",
+          "url": "https://www.camara.gov.co/ley-rescate-economico/"
+        },
+        {
+          "label": "Inicio de primer debate",
+          "date": "2026-12-02",
+          "body": "Comisiones económicas conjuntas iniciaron la discusión con cuatro ponencias.",
+          "url": "https://www.senado.gov.co/index.php/el-senado/noticias/7793-con-cuatro-ponencias-comisiones-inician-debate-del-rescate-economico"
+        },
+        {
+          "label": "Ponencia mayoritaria aprobada",
+          "date": "2026-12-03",
+          "body": "Comisiones económicas conjuntas.",
+          "url": "https://www.senado.gov.co/index.php/el-senado/noticias/7803-comisiones-aprueban-ponencia-mayoritaria-del-rescate-economico"
+        },
+        {
+          "label": "Articulado aprobado en primer debate",
+          "date": "2026-12-04",
+          "body": "Comisiones económicas conjuntas, según el comunicado del Senado.",
+          "url": "https://www.senado.gov.co/index.php/el-senado/noticias/7806-ley-de-rescate-economico-pasa-a-plenarias-de-senado-y-camara"
+        },
+        {
+          "label": "Designación de ponentes para segundo debate",
+          "date": "2026-12-09",
+          "body": "Designación de ponentes en la Cámara de Representantes.",
+          "url": "https://www.camara.gov.co/wp-content/uploads/2026/12/proyectos-ley/publicaciones/proyecto-36548/PONENTES-SEGUNDO-DEBATE-LEY-DE-RESCATE.pdf#page=1"
+        }
+      ],
+      "votes": [],
+      "sources": [
+        {
+          "label": "Expediente de Cámara",
+          "url": "https://www.camara.gov.co/ley-rescate-economico/"
+        },
+        {
+          "label": "Prensa Senado",
+          "url": "https://www.senado.gov.co/index.php/el-senado/noticias/7806-ley-de-rescate-economico-pasa-a-plenarias-de-senado-y-camara"
+        }
+      ],
+      "decisionIds": [
+        "rescate-articulado-2026-12-04",
+        "rescate-ponencia-2026-12-03"
+      ]
+    },
+    {
+      "id": "regalias-422-2026-camara",
+      "senateFeedId": "10163",
+      "title": "Presupuesto del Sistema General de Regalías 2027–2028",
+      "number": "422 de 2026 Cámara · 290 de 2026 Senado",
+      "senateNumber": "290/2026",
+      "houseNumber": "422/2026",
+      "authors": [
+        "Miguel Gómez Martínez, ministro de Hacienda",
+        "María Nohemí Arboleda, ministra de Minas y Energía"
+      ],
+      "status": {
+        "label": "Remitido para sanción presidencial según Cámara",
+        "date": "2026-12-03",
+        "url": "https://www.camara.gov.co/a-sancion-presidencial-el-presupuesto-bianual-de-regalias-2027-2028/"
+      },
+      "stages": [
+        {
+          "label": "Radicación en Cámara",
+          "date": "2026-10-01",
+          "body": "Proyecto presentado por los ministros de Hacienda y de Minas y Energía.",
+          "url": "https://www.camara.gov.co/presupuesto-del-sistema-general-de-regalias/"
+        },
+        {
+          "label": "Primer debate aprobado",
+          "date": "2026-11-03",
+          "body": "Comisiones terceras y cuartas conjuntas. El Senado informó la aprobación el 4 de noviembre.",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10214"
+        },
+        {
+          "label": "Ponencia positiva para segundo debate",
+          "date": "2026-11-18",
+          "body": "Documento de ponencia radicado en Cámara.",
+          "url": "https://www.camara.gov.co/wp-content/uploads/2026/11/proyectos-ley/publicaciones/proyecto-36474/Ponencia-Positiva-2do-Dte-PL.-422-2026C-SGR.pdf"
+        },
+        {
+          "label": "Aprobación en plenaria del Senado",
+          "date": "2026-12-02",
+          "body": "El Senado informó 54 votos por el sí y 11 por el no.",
+          "url": "https://www.senado.gov.co/index.php/el-senado/noticias/7796-senado-aprobo-27-5-billones-de-regalias-para-los-anos-2027-y-2028"
+        },
+        {
+          "label": "Remisión a sanción",
+          "date": null,
+          "body": "La Cámara informó la remisión a sanción el 3 de diciembre de 2026.",
+          "url": "https://www.camara.gov.co/a-sancion-presidencial-el-presupuesto-bianual-de-regalias-2027-2028/"
+        }
+      ],
+      "votes": [
+        {
+          "id": "regalias-senado-ponencia-alternativa-2026-12-02",
+          "label": "Ponencia alternativa",
+          "date": "2026-12-02",
+          "body": "Plenaria del Senado",
+          "url": "https://www.senado.gov.co/index.php/el-senado/noticias/7796-senado-aprobo-27-5-billones-de-regalias-para-los-anos-2027-y-2028",
+          "note": "Prensa del Senado informó que la ponencia alternativa fue negada con 19 votos por el sí y 39 por el no. El comunicado no identifica el voto individual de los senadores en esa ronda.",
+          "rollCall": []
+        },
+        {
+          "id": "senado-regalias-422-2026-camara-8632",
+          "label": "Registros nominales de la sesión del Senado",
+          "date": "2026-12-02",
+          "body": "Plenaria del Senado",
+          "url": "https://app.senado.gov.co/backend/api/public/v1/votes?format=json&start_at=2026-12-02&end_at=2026-12-02",
+          "note": "La fuente agrupa registros por proyecto y sesión. No identifica la proposición o ronda a la que corresponde cada registro. La prensa del Senado informó por separado la aprobación por 54 votos a favor y 11 en contra.",
+          "rollCall": [
+            {
+              "name": "Henríquez Pinedo Honorio Miguel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Agudelo García Ana Paola",
+              "vote": "Sí"
+            },
+            {
+              "name": "Ahumada García Laura Cristina",
+              "vote": "No"
+            },
+            {
+              "name": "Amaya Rodríguez John Edickson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Amín Saleme Fabio Raúl",
+              "vote": "Sí"
+            },
+            {
+              "name": "Arana Cano Selmen David",
+              "vote": "Sí"
+            },
+            {
+              "name": "Avella Esquivel Aida Yolanda",
+              "vote": "No"
+            },
+            {
+              "name": "Barguil Assis David Alejandro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barreto Castillo Miguel Ángel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barreto Triana Santiago",
+              "vote": "Sí"
+            },
+            {
+              "name": "Benavides Mora Carlos Alberto",
+              "vote": "No"
+            },
+            {
+              "name": "Benavides Solarte Diela Liliana",
+              "vote": "Sí"
+            },
+            {
+              "name": "Bermeo Rodríguez John Alejandro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Bernal Rincon Zandra María",
+              "vote": "Sí"
+            },
+            {
+              "name": "Besaile Fayad John Moisés",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cabrales Baquero Enrique",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cadavid Márquez Hernán Dario",
+              "vote": "Sí"
+            },
+            {
+              "name": "Caicedo Callejas Juan Fernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Carrillo Mendoza Wilmer Ramiro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Castellanos Rodríguez Sara Jimena",
+              "vote": "Sí"
+            },
+            {
+              "name": "Chindoy Jamioy Sandra Claudia",
+              "vote": "No"
+            },
+            {
+              "name": "Contreras Jiménez Yaini Isabel",
+              "vote": "No"
+            },
+            {
+              "name": "Correa Jiménez Antonio José",
+              "vote": "Sí"
+            },
+            {
+              "name": "Correa Nuttin Julia",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cuasapud Chaspuengal Jesús Omero",
+              "vote": "Sí"
+            },
+            {
+              "name": "Deluque Zuleta Alfredo Rafael",
+              "vote": "Sí"
+            },
+            {
+              "name": "DÍaz Mateus Luis Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "EnrÍquez Caicedo Carlos Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Escaf Tijerino Agmeth José",
+              "vote": "Sí"
+            },
+            {
+              "name": "Escobar Ortíz Wilder Iberson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Espinal Ramírez Juan Fernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Espitia Cabrales Edgardo Miguel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Farelo Daza Carlos Mario",
+              "vote": "Sí"
+            },
+            {
+              "name": "Flórez Porras Pedro Hernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Forero Molina Andrés Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gallego Arroyave Leonardo de Jesús",
+              "vote": "Sí"
+            },
+            {
+              "name": "Garcés Aljure Christian Munir",
+              "vote": "Sí"
+            },
+            {
+              "name": "Garcés Rojas Juan Carlos",
+              "vote": "Sí"
+            },
+            {
+              "name": "García Gómez Juan Carlos",
+              "vote": "Sí"
+            },
+            {
+              "name": "García Soto Ana Paola",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Martínez Enrique",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Medina José Nicolás",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Paz Cristian Kevin",
+              "vote": "No"
+            },
+            {
+              "name": "Hernández Silva Esmeralda",
+              "vote": "No"
+            },
+            {
+              "name": "Jurado Palomino Mary",
+              "vote": "Sí"
+            },
+            {
+              "name": "Lobo Chinchilla Didier",
+              "vote": "Sí"
+            },
+            {
+              "name": "Londoño Ocampo María Eugenia",
+              "vote": "No"
+            },
+            {
+              "name": "López Rodríguez Nelson Javier",
+              "vote": "Sí"
+            },
+            {
+              "name": "Macea Gómez José Gutemberg",
+              "vote": "Sí"
+            },
+            {
+              "name": "Mejía Nuñez Luis Alfonso",
+              "vote": "Sí"
+            },
+            {
+              "name": "Montoya Montoya Santiago",
+              "vote": "Sí"
+            },
+            {
+              "name": "Nieto Loaiza Rafael",
+              "vote": "Sí"
+            },
+            {
+              "name": "Pineda García Marcos Daniel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Pulgar Daza Yessid Enrique",
+              "vote": "Sí"
+            },
+            {
+              "name": "Pulido Hernández Jonathan Ferney “Jota Pe”",
+              "vote": "Sí"
+            },
+            {
+              "name": "Quintero Cardona Esteban",
+              "vote": "Sí"
+            },
+            {
+              "name": "Racero Mayorca David Ricardo",
+              "vote": "No"
+            },
+            {
+              "name": "Sánchez León Óscar Hernán",
+              "vote": "Sí"
+            },
+            {
+              "name": "Torres Villalba Camilo Andrés",
+              "vote": "Sí"
+            },
+            {
+              "name": "Vargas Torrado Alix Yirley",
+              "vote": "Sí"
+            },
+            {
+              "name": "Villamizar Meneses Óscar Leonardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Virgüez Piraquive Manuel Antonio",
+              "vote": "Sí"
+            },
+            {
+              "name": "Zuleta López Isabel Cristina",
+              "vote": "No"
+            },
+            {
+              "name": "Zuluaga Navarro Kamelia Edith",
+              "vote": "No"
+            },
+            {
+              "name": "Monedero Rivera Álvaro Henry",
+              "vote": "Sí"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Expediente de Cámara",
+          "url": "https://www.camara.gov.co/presupuesto-del-sistema-general-de-regalias/"
+        },
+        {
+          "label": "Prensa Senado",
+          "url": "https://www.senado.gov.co/index.php/el-senado/noticias/7796-senado-aprobo-27-5-billones-de-regalias-para-los-anos-2027-y-2028"
+        }
+      ],
+      "decisionIds": [
+        "regalias-sancion-reporte-2026-12-03",
+        "regalias-senado-2026-12-02",
+        "regalias-422-2026"
+      ]
+    },
+    {
+      "id": "paridad-altas-cortes-2026",
+      "authorsNote": "El expediente señala además otras firmas.",
+      "title": "Paridad de género en las altas cortes",
+      "number": "428 de 2026 Cámara",
+      "senateNumber": null,
+      "houseNumber": "428/2026",
+      "authors": [
+        "Adriana Franco Castaño",
+        "Alexander Harley Bermúdez Lasso",
+        "Ana Leidy Erazo Ruiz",
+        "Bleidy del Carmen Pérez Ballestas",
+        "Camilo Alfonso Torres Prada",
+        "Carlos Gumercindo de la Peña Duran",
+        "Diana Carolina Riveros Paez",
+        "Diego Fran Ariza Pérez",
+        "Diver Ney Franco Tejada",
+        "Edgar Gómez Castillo",
+        "Eimy Julieth Suarez González",
+        "Elizabeth Jay-Pang Díaz",
+        "Elizabeth Sabina Molina Campo",
+        "Flora Perdomo Andrade",
+        "Francy Natalia Moreno Puin",
+        "Franyela Bermúdez Serna",
+        "Germán Rogelio Rozo Anís",
+        "Heráclito Landínez Suárez",
+        "Jhonn Alexander Molina Betancur",
+        "Jorge Armando Figueroa Angarita",
+        "Jorge Augusto Palacio Garzón",
+        "José Luis Duarte Contreras",
+        "Juan Pablo Duqué González",
+        "Julio César Triana Quintero",
+        "Julio Roberto Salazar Perdomo",
+        "Laura Daniela Beltrán Palomares",
+        "Laura Isabel Vera Zapata",
+        "Laura Vanessa Diaz Cura",
+        "Lucy Mireya Bravo Obando",
+        "María Fernanda Carrascal Rojas",
+        "Martha Isabel Ruiz Solera",
+        "Mauricio Andrés Toro Orjuela",
+        "Milton Virgilio Carreño Sánchez",
+        "Mónica Karina Bocanegra Pantoja",
+        "Nicolás Antonio Barguil Cubillos",
+        "Paola Andrea Quiñones D’Haro",
+        "Winsner Nessir Sandoval Ibañez",
+        "Agmeth José Escaf Tijerino",
+        "Ana Paola García Soto",
+        "Andrea Padilla Villarraga",
+        "Cristian Kevin Gómez Paz",
+        "Deyci Alejandra Omaña Ortiz",
+        "Ferney Silva Idrobo",
+        "Jennifer Dalley Pedraza Sandoval",
+        "Kamelia Edith Zuluaga Navarro",
+        "Nadia Georgette Blel Scaff",
+        "Norma Hurtado Sánchez",
+        "Wilson Neber Arias Castillo",
+        "Yuly Esmeralda Hernández Silva",
+        "Defensora del Pueblo Iris Marín Ortiz",
+        "Presidente Corte Suprema de Justicia Iván Mauricio Lenis Gómez"
+      ],
+      "status": {
+        "label": "Aprobado en primer debate según expediente de Cámara",
+        "date": "2026-12-02",
+        "url": "https://www.camara.gov.co/paridad-de-genero-en-las-altas-cortes/"
+      },
+      "stages": [
+        {
+          "label": "Radicación en Cámara",
+          "date": "2026-10-13",
+          "body": "Proyecto de ley estatutaria. Gaceta 1561 de 2026.",
+          "url": "https://www.camara.gov.co/paridad-de-genero-en-las-altas-cortes/"
+        },
+        {
+          "label": "Audiencia pública",
+          "date": "2026-11-19",
+          "body": "Cámara informó el debate público sobre paridad en las altas cortes.",
+          "url": "https://poderlegislativo.camara.gov.co/2026/11/19/paridad-de-genero-en-las-altas-cortes-el-debate-que-regresa-al-congreso/"
+        },
+        {
+          "label": "Ponencia aprobada en Comisión Primera",
+          "date": "2026-12-01",
+          "body": "Según Cámara, 34 votos a favor y ninguno en contra. El articulado seguía pendiente de discusión.",
+          "url": "https://www.camara.gov.co/comision-primera-aprueba-ponencia-que-otorga-paridad-de-genero-en-las-altas-cortes/"
+        },
+        {
+          "label": "Primer debate aprobado",
+          "date": "2026-12-02",
+          "body": "El expediente de Cámara registra la aprobación en primer debate en el Acta 26.",
+          "url": "https://www.camara.gov.co/paridad-de-genero-en-las-altas-cortes/"
+        }
+      ],
+      "votes": [
+        {
+          "id": "paridad-comision-primera-ponencia-2026-12-01",
+          "label": "Ponencia mayoritaria de primer debate",
+          "date": "2026-12-01",
+          "body": "Comisión Primera de la Cámara",
+          "url": "https://www.camara.gov.co/comision-primera-aprueba-ponencia-que-otorga-paridad-de-genero-en-las-altas-cortes/",
+          "note": "El comunicado de la Cámara informa 34 votos a favor y ninguno en contra. El comunicado no identifica los votos de cada representante.",
+          "rollCall": []
+        }
+      ],
+      "sources": [
+        {
+          "label": "Expediente de Cámara",
+          "url": "https://www.camara.gov.co/paridad-de-genero-en-las-altas-cortes/"
+        },
+        {
+          "label": "Comunicado de Cámara",
+          "url": "https://www.camara.gov.co/comision-primera-aprueba-ponencia-que-otorga-paridad-de-genero-en-las-altas-cortes/"
+        }
+      ],
+      "decisionIds": [
+        "paridad-altas-cortes-2026-12-01"
+      ]
+    },
+    {
+      "id": "derecho-fundamental-al-cuidado-2026",
+      "title": "Derecho fundamental al cuidado",
+      "number": "Acto legislativo 033 de 2026 Cámara",
+      "senateNumber": null,
+      "houseNumber": "033/2026",
+      "authors": [
+        "Amaury Julio Pérez",
+        "Ana Leidy Erazo Ruiz",
+        "Andrea Camila Vargas De la Hoz",
+        "Claudia Teresa Romero Nader",
+        "Daniel Mauricio Monroy Hernandez",
+        "David Alejandro Toro Ramírez",
+        "Francy Natalia Moreno Puin",
+        "Heiner de Jesús Gaitán Parra",
+        "Hernán Muriel Pérez",
+        "Jorge Augusto Palacio Garzón",
+        "José Luis Bohorquez López",
+        "Laura Daniela Beltrán Palomares",
+        "Lourdes Paola Mateus Serrano",
+        "Miguel Ángel Rubio Bravo",
+        "Renso Alexander García",
+        "Yeisson Gerardo Sua Cajamarca Zapata",
+        "Yolanda Silva Romero",
+        "Alex Xavier Flórez Hernández",
+        "Cristian Kevin Gómez Paz",
+        "Deyci Alejandra Omaña Ortiz",
+        "María Eugenia Londoño Ocampo",
+        "Orlando Miguel De La Hoz García",
+        "Sandra Claudia Chindoy Jamioy",
+        "Walter Alfonso Rodríguez Chaparro",
+        "Yuly Esmeralda Hernández Silva"
+      ],
+      "status": {
+        "label": "Primer debate aprobado; ponencia positiva para segundo debate publicada",
+        "date": null,
+        "url": "https://www.camara.gov.co/derecho-fundamental-al-cuidado/"
+      },
+      "stages": [
+        {
+          "label": "Radicación en Cámara",
+          "date": "2026-07-21",
+          "body": "Proyecto de acto legislativo. Gaceta 1021 de 2026.",
+          "url": "https://www.camara.gov.co/derecho-fundamental-al-cuidado/"
+        },
+        {
+          "label": "Primer debate aprobado en Comisión Primera",
+          "date": "2026-10-27",
+          "body": "El Acta 17 registra 27 votos por el sí y 5 por el no en la ponencia favorable, incluidos votos manuales. El expediente también registra aprobación de primer debate.",
+          "url": "https://www.camara.gov.co/wp-content/uploads/2026/11/actas/243213/ACTA-No.-17-DEL-27-DE-OCTUBRE-DE-2026.pdf#page=47"
+        },
+        {
+          "label": "Ponencia positiva para segundo debate",
+          "date": null,
+          "body": "Gaceta 1875 de 2026. El expediente consultado no registra aprobación plenaria.",
+          "url": "https://www.camara.gov.co/wp-content/uploads/2026/11/proyectos-ley/publicaciones/proyecto-36218/Ponencia-para-2do-Debate-PAL-Derecho-al-Cuidado.docx"
+        }
+      ],
+      "votes": [
+        {
+          "id": "cuidado-comision-primera-ponencia-2026-10-27",
+          "label": "Proposición con que termina la ponencia favorable de primer debate en primera vuelta",
+          "date": "2026-10-27",
+          "body": "Comisión Primera de la Cámara",
+          "url": "https://www.camara.gov.co/wp-content/uploads/2026/11/actas/243213/ACTA-No.-17-DEL-27-DE-OCTUBRE-DE-2026.pdf#page=47",
+          "note": "El acta informa 27 votos por el sí y 5 por el no, incluidos los votos manuales. Identifica 26 votos por el sí y 5 por el no; un voto por el sí del total informado no aparece individualizado en la nómina impresa. Heráclito Landínez figura inicialmente sin voto en el registro electrónico y luego vota sí manualmente, según el acta.",
+          "rollCall": [
+            {
+              "name": "Alejandra Gabriela Abasolo Gómez",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gabriel Becerra Yáñez",
+              "vote": "Sí"
+            },
+            {
+              "name": "Laura Daniela Beltrán Palomares",
+              "vote": "Sí"
+            },
+            {
+              "name": "Óscar David Benavides Ángulo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Daniel Felipe Bernal Montealegre",
+              "vote": "Sí"
+            },
+            {
+              "name": "Guillermo León Blanco Valencia",
+              "vote": "Sí"
+            },
+            {
+              "name": "Mónica Karina Bocanegra Pantoja",
+              "vote": "Sí"
+            },
+            {
+              "name": "Carol Stefanny Borda Acevedo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Yeisson Gerardo Sua Cajamarca Zapata",
+              "vote": "Sí"
+            },
+            {
+              "name": "Milton Virgilio Carreño Sánchez",
+              "vote": "Sí"
+            },
+            {
+              "name": "Manuel Orlando Correa Bedoya",
+              "vote": "Sí"
+            },
+            {
+              "name": "Laura Vanessa Díaz Cura",
+              "vote": "Sí"
+            },
+            {
+              "name": "Juan Pablo Duque González",
+              "vote": "Sí"
+            },
+            {
+              "name": "Ana Leidy Erazo Ruíz",
+              "vote": "Sí"
+            },
+            {
+              "name": "Delcy Esperanza Isaza Buenaventura",
+              "vote": "Sí"
+            },
+            {
+              "name": "Juan David Londoño Arango",
+              "vote": "Sí"
+            },
+            {
+              "name": "José Gregorio Orjuela Pérez",
+              "vote": "Sí"
+            },
+            {
+              "name": "Jorge Augusto Palacio Garzón",
+              "vote": "Sí"
+            },
+            {
+              "name": "Aida Marina Quilcué Vivas",
+              "vote": "Sí"
+            },
+            {
+              "name": "Paola Andrea Quiñones D’Haro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Germán Rogelio Rozo Anís",
+              "vote": "Sí"
+            },
+            {
+              "name": "Martha Isabel Ruiz Solera",
+              "vote": "Sí"
+            },
+            {
+              "name": "Eimy Julieth Suárez González",
+              "vote": "Sí"
+            },
+            {
+              "name": "Camilo Alfonso Torres Prada",
+              "vote": "Sí"
+            },
+            {
+              "name": "Julio César Triana Quintero",
+              "vote": "Sí"
+            },
+            {
+              "name": "Heráclito Landínez Suárez",
+              "vote": "Sí"
+            },
+            {
+              "name": "Jaime Ignacio Arizabaleta Fajardo",
+              "vote": "No"
+            },
+            {
+              "name": "Daniel Felipe Briceño Montes",
+              "vote": "No"
+            },
+            {
+              "name": "David Gerardo Cote Rodríguez",
+              "vote": "No"
+            },
+            {
+              "name": "Miguel Ángel Pinto Rueda",
+              "vote": "No"
+            },
+            {
+              "name": "José Jaime Uscátegui Pastrana",
+              "vote": "No"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Expediente de Cámara",
+          "url": "https://www.camara.gov.co/derecho-fundamental-al-cuidado/"
+        },
+        {
+          "label": "Acta 17 de Comisión Primera",
+          "url": "https://www.camara.gov.co/wp-content/uploads/2026/11/actas/243213/ACTA-No.-17-DEL-27-DE-OCTUBRE-DE-2026.pdf#page=47"
+        }
+      ],
+      "decisionIds": [
+        "cuidado-acta-17-2026"
+      ]
+    },
+    {
+      "id": "transporte-178-2025-senado",
+      "senateFeedId": "10064",
+      "title": "Modificación del artículo 21 de la Ley 105 de 1993",
+      "number": "178 de 2025 Senado",
+      "senateNumber": "178/2025",
+      "houseNumber": null,
+      "authors": [
+        "Esteban Quintero Cardona",
+        "Enrique Cabrales Baquero",
+        "Ciro Alejandro Ramírez Cortés",
+        "Mauricio Giraldo Hernández",
+        "Óscar Darío Pérez Pineda",
+        "Eduar Alexis Triana Rincón",
+        "Yulieth Andrea Sánchez",
+        "Jhon Jairo Berrío López",
+        "Danilo Lozano Pimiento"
+      ],
+      "status": {
+        "label": "Pendiente discutir ponencia para segundo debate, según expediente del Senado",
+        "date": null,
+        "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=9717"
+      },
+      "stages": [
+        {
+          "label": "Radicación en Senado",
+          "date": "2025-08-19",
+          "body": "Proyecto radicado en el Senado de la República.",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=9717"
+        },
+        {
+          "label": "Primer debate aprobado",
+          "date": "2026-04-14",
+          "body": "Comisión Sexta del Senado, según expediente.",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=9717"
+        }
+      ],
+      "votes": [
+        {
+          "id": "senado-transporte-178-2025-senado-8633",
+          "label": "Registros coincidentes del 9 y 10 de diciembre",
+          "date": "2026-12-09",
+          "body": "Plenaria del Senado",
+          "url": "https://app.senado.gov.co/backend/api/public/v1/votes?format=json&start_at=2026-12-09&end_at=2026-12-09",
+          "note": "Los registros de los días 9 y 10 de diciembre son idénticos por nombre y sentido. Se presenta una sola lista. La fuente no identifica la pregunta ni el resultado de una votación sobre el proyecto.",
+          "rollCall": [
+            {
+              "name": "Agudelo García Ana Paola",
+              "vote": "Sí"
+            },
+            {
+              "name": "Ahumada García Laura Cristina",
+              "vote": "Sí"
+            },
+            {
+              "name": "Amaya Rodríguez John Edickson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Amín Saleme Fabio Raúl",
+              "vote": "Sí"
+            },
+            {
+              "name": "Arana Cano Selmen David",
+              "vote": "Sí"
+            },
+            {
+              "name": "Arias Castillo Wilson Néber",
+              "vote": "Sí"
+            },
+            {
+              "name": "Ávila Martínez Ariel Fernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barguil Assis David Alejandro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barrera Rodríguez Josué Alirio",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barreto Castillo Miguel Ángel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barreto Triana Santiago",
+              "vote": "Sí"
+            },
+            {
+              "name": "Benavides Solarte Diela Liliana",
+              "vote": "Sí"
+            },
+            {
+              "name": "Bermeo Rodríguez John Alejandro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Bernal Rincon Zandra María",
+              "vote": "Sí"
+            },
+            {
+              "name": "Besaile Fayad John Moisés",
+              "vote": "Sí"
+            },
+            {
+              "name": "Blel Scaff Nadia Georgette",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cabrales Baquero Enrique",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cadavid Márquez Hernán Dario",
+              "vote": "Sí"
+            },
+            {
+              "name": "Caicedo Callejas Juan Fernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Caicedo Omar Carmen Patricia",
+              "vote": "Sí"
+            },
+            {
+              "name": "Castellanos Rodríguez Sara Jimena",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cepeda Castro Iván",
+              "vote": "Sí"
+            },
+            {
+              "name": "Contreras Jiménez Yaini Isabel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Corcho Mejía Diana Carolina",
+              "vote": "Sí"
+            },
+            {
+              "name": "Correa Jiménez Antonio José",
+              "vote": "Sí"
+            },
+            {
+              "name": "Correa Nuttin Julia",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cuasapud Chaspuengal Jesús Omero",
+              "vote": "Sí"
+            },
+            {
+              "name": "De La Hoz García Orlando Miguel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Deluque Zuleta Alfredo Rafael",
+              "vote": "Sí"
+            },
+            {
+              "name": "DÍaz Mateus Luis Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "EnrÍquez Caicedo Carlos Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Escaf Tijerino Agmeth José",
+              "vote": "Sí"
+            },
+            {
+              "name": "Escobar Ortíz Wilder Iberson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Espinal Ramírez Juan Fernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Espinosa Oliver Héctor Olimpo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Espitia Cabrales Edgardo Miguel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Farelo Daza Carlos Mario",
+              "vote": "Sí"
+            },
+            {
+              "name": "Flórez Porras Pedro Hernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Forero Molina Andrés Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Fortich Sánchez Laura Ester",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gallego Arroyave Leonardo de Jesús",
+              "vote": "Sí"
+            },
+            {
+              "name": "Garcés Aljure Christian Munir",
+              "vote": "Sí"
+            },
+            {
+              "name": "Garcés Rojas Juan Carlos",
+              "vote": "Sí"
+            },
+            {
+              "name": "García Gómez Juan Carlos",
+              "vote": "Sí"
+            },
+            {
+              "name": "García Soto Ana Paola",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Martínez Enrique",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Medina José Nicolás",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Paz Cristian Kevin",
+              "vote": "Sí"
+            },
+            {
+              "name": "Baute González Gonzalo Dimas",
+              "vote": "Sí"
+            },
+            {
+              "name": "Guerra López María Angélica",
+              "vote": "Sí"
+            },
+            {
+              "name": "Guevara Villabón Carlos Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Henríquez Pinedo Honorio Miguel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Hurtado Sánchez Norma",
+              "vote": "Sí"
+            },
+            {
+              "name": "Jurado Palomino Mary",
+              "vote": "Sí"
+            },
+            {
+              "name": "Lobo Chinchilla Didier",
+              "vote": "Sí"
+            },
+            {
+              "name": "Londoño Ocampo María Eugenia",
+              "vote": "Sí"
+            },
+            {
+              "name": "Lopera Monsalve MarÍa Eugenia",
+              "vote": "Sí"
+            },
+            {
+              "name": "López Rodríguez Nelson Javier",
+              "vote": "Sí"
+            },
+            {
+              "name": "Macea Gómez José Gutemberg",
+              "vote": "Sí"
+            },
+            {
+              "name": "Meisel Vergara Carlos Manuel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Mejía Nuñez Luis Alfonso",
+              "vote": "Sí"
+            },
+            {
+              "name": "Monedero Rivera Álvaro Henry",
+              "vote": "Sí"
+            },
+            {
+              "name": "Montoya Montoya Santiago",
+              "vote": "Sí"
+            },
+            {
+              "name": "Moreno Hurtado Gustavo Adolfo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Nieto Loaiza Rafael",
+              "vote": "Sí"
+            },
+            {
+              "name": "Noreña Arboleda María Irma",
+              "vote": "Sí"
+            },
+            {
+              "name": "Ocampo Giraldo Jorge Alejandro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Omaña Ortíz Deyci Alejandra",
+              "vote": "Sí"
+            },
+            {
+              "name": "Padilla Villarraga Andrea",
+              "vote": "Sí"
+            },
+            {
+              "name": "Peralta Epieyú Martha Isabel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Pineda García Marcos Daniel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Posada Caicedo María Clara",
+              "vote": "Sí"
+            },
+            {
+              "name": "Pulgar Daza Yessid Enrique",
+              "vote": "Sí"
+            },
+            {
+              "name": "Pulido Hernández Jonathan Ferney “Jota Pe”",
+              "vote": "Sí"
+            },
+            {
+              "name": "Quintero Cardona Esteban",
+              "vote": "Sí"
+            },
+            {
+              "name": "Racero Mayorca David Ricardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Restrepo Carmona Daniel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Rodríguez Chaparro Walter Alfonso",
+              "vote": "Sí"
+            },
+            {
+              "name": "Rodríguez Prieto Germán Andrés",
+              "vote": "Sí"
+            },
+            {
+              "name": "Rúa Sánchez Luis Carlos",
+              "vote": "Sí"
+            },
+            {
+              "name": "Sánchez Arango Duvalier",
+              "vote": "Sí"
+            },
+            {
+              "name": "Sánchez León Óscar Hernán",
+              "vote": "Sí"
+            },
+            {
+              "name": "Silva Idrobo Ferney",
+              "vote": "Sí"
+            },
+            {
+              "name": "Torres Villalba Camilo Andrés",
+              "vote": "Sí"
+            },
+            {
+              "name": "Vargas Torrado Alix Yirley",
+              "vote": "Sí"
+            },
+            {
+              "name": "Vargas Valdeleón Gersson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Villalba Gómez María Lucía",
+              "vote": "Sí"
+            },
+            {
+              "name": "Villamizar Meneses Óscar Leonardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Virgüez Piraquive Manuel Antonio",
+              "vote": "Sí"
+            },
+            {
+              "name": "Zuleta López Isabel Cristina",
+              "vote": "Sí"
+            },
+            {
+              "name": "Zuleta Murgas Claudia Margarita",
+              "vote": "Sí"
+            },
+            {
+              "name": "Zuluaga Navarro Kamelia Edith",
+              "vote": "Sí"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Expediente de Senado",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=9717"
+        },
+        {
+          "label": "Registros nominales del 9 de diciembre",
+          "url": "https://app.senado.gov.co/backend/api/public/v1/votes?format=json&start_at=2026-12-09&end_at=2026-12-09"
+        },
+        {
+          "label": "Registros nominales del 10 de diciembre",
+          "url": "https://app.senado.gov.co/backend/api/public/v1/votes?format=json&start_at=2026-12-10&end_at=2026-12-10"
+        }
+      ],
+      "decisionIds": [
+        "senado-reciente-2026-12-09-8633-10064",
+        "senado-reciente-2026-12-10-8634-10064"
+      ]
+    },
+    {
+      "id": "vigilancia-fiscal-regalias-288-2026-senado",
+      "senateFeedId": "10170",
+      "title": "Vigilancia y control fiscal de las regalías 2027–2028",
+      "number": "288 de 2026 Senado · 499 de 2026 Cámara",
+      "senateNumber": "288/2026",
+      "houseNumber": "499/2026",
+      "authors": [
+        "Jorge Eliécer Laverde Vargas, contralor general"
+      ],
+      "status": {
+        "label": "Pendiente enviar a sanción según expediente de Senado",
+        "date": null,
+        "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10212"
+      },
+      "stages": [
+        {
+          "label": "Radicación en Senado",
+          "date": "2026-10-01",
+          "body": "Proyecto radicado por el contralor general.",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10212"
+        },
+        {
+          "label": "Radicación en Cámara",
+          "date": "2026-11-06",
+          "body": "Expediente de la Cámara de Representantes.",
+          "url": "https://www.camara.gov.co/vigilancia-y-control-regalias-2027-2028/"
+        },
+        {
+          "label": "Primer debate aprobado",
+          "date": "2026-11-24",
+          "body": "Comisiones primeras conjuntas, Acta 02.",
+          "url": "https://www.camara.gov.co/vigilancia-y-control-regalias-2027-2028/"
+        },
+        {
+          "label": "Ponencia para segundo debate",
+          "date": null,
+          "body": "Publicada en las gacetas 1969 del Senado y 1975 de la Cámara.",
+          "url": "https://www.camara.gov.co/vigilancia-y-control-regalias-2027-2028/"
+        },
+        {
+          "label": "Segundo debate aprobado en Cámara",
+          "date": "2026-12-09",
+          "body": "La ficha del Senado registra la aprobación de segundo debate en Cámara.",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10212"
+        },
+        {
+          "label": "Segundo debate aprobado en Senado",
+          "date": "2026-12-10",
+          "body": "La ficha del Senado registra la aprobación de segundo debate.",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10212"
+        }
+      ],
+      "votes": [
+        {
+          "id": "senado-vigilancia-fiscal-regalias-288-2026-senado-8633",
+          "label": "Registros coincidentes del 9 y 10 de diciembre",
+          "date": "2026-12-09",
+          "body": "Plenaria del Senado",
+          "url": "https://app.senado.gov.co/backend/api/public/v1/votes?format=json&start_at=2026-12-09&end_at=2026-12-09",
+          "note": "Los registros de los días 9 y 10 de diciembre son idénticos por nombre y sentido. Se presenta una sola lista. La fuente no identifica la pregunta ni el resultado de una votación sobre el proyecto.",
+          "rollCall": [
+            {
+              "name": "Henríquez Pinedo Honorio Miguel",
+              "vote": "No"
+            },
+            {
+              "name": "Ocampo Giraldo Jorge Alejandro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Agudelo García Ana Paola",
+              "vote": "Sí"
+            },
+            {
+              "name": "Ahumada García Laura Cristina",
+              "vote": "Sí"
+            },
+            {
+              "name": "Amaya Rodríguez John Edickson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Amín Saleme Fabio Raúl",
+              "vote": "Sí"
+            },
+            {
+              "name": "Arana Cano Selmen David",
+              "vote": "Sí"
+            },
+            {
+              "name": "Arias Castillo Wilson Néber",
+              "vote": "Sí"
+            },
+            {
+              "name": "Ávila Martínez Ariel Fernando",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barguil Assis David Alejandro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barrera Rodríguez Josué Alirio",
+              "vote": "No"
+            },
+            {
+              "name": "Barreto Castillo Miguel Ángel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Barreto Triana Santiago",
+              "vote": "Sí"
+            },
+            {
+              "name": "Benavides Mora Carlos Alberto",
+              "vote": "Sí"
+            },
+            {
+              "name": "Benavides Solarte Diela Liliana",
+              "vote": "Sí"
+            },
+            {
+              "name": "Bernal Rincon Zandra María",
+              "vote": "No"
+            },
+            {
+              "name": "Besaile Fayad John Moisés",
+              "vote": "Sí"
+            },
+            {
+              "name": "Blel Scaff Nadia Georgette",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cabrales Baquero Enrique",
+              "vote": "No"
+            },
+            {
+              "name": "Caicedo Carabali Martin Alonso",
+              "vote": "Sí"
+            },
+            {
+              "name": "Carrillo Mendoza Wilmer Ramiro",
+              "vote": "Sí"
+            },
+            {
+              "name": "Chindoy Jamioy Sandra Claudia",
+              "vote": "Sí"
+            },
+            {
+              "name": "Contreras Jiménez Yaini Isabel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Corcho Mejía Diana Carolina",
+              "vote": "Sí"
+            },
+            {
+              "name": "Correa Jiménez Antonio José",
+              "vote": "Sí"
+            },
+            {
+              "name": "Cuasapud Chaspuengal Jesús Omero",
+              "vote": "Sí"
+            },
+            {
+              "name": "De La Hoz García Orlando Miguel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Deluque Zuleta Alfredo Rafael",
+              "vote": "Sí"
+            },
+            {
+              "name": "DÍaz Mateus Luis Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "EnrÍquez Caicedo Carlos Eduardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Escobar Ortíz Wilder Iberson",
+              "vote": "Sí"
+            },
+            {
+              "name": "Espinal Ramírez Juan Fernando",
+              "vote": "No"
+            },
+            {
+              "name": "Espinosa Oliver Héctor Olimpo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Forero Molina Andrés Eduardo",
+              "vote": "No"
+            },
+            {
+              "name": "Fortich Sánchez Laura Ester",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gallego Arroyave Leonardo de Jesús",
+              "vote": "Sí"
+            },
+            {
+              "name": "Garcés Rojas Juan Carlos",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Martínez Enrique",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Medina José Nicolás",
+              "vote": "Sí"
+            },
+            {
+              "name": "Gómez Paz Cristian Kevin",
+              "vote": "Sí"
+            },
+            {
+              "name": "Guerra López María Angélica",
+              "vote": "No"
+            },
+            {
+              "name": "Hernández Silva Esmeralda",
+              "vote": "Sí"
+            },
+            {
+              "name": "Hurtado Sánchez Norma",
+              "vote": "Sí"
+            },
+            {
+              "name": "Lobo Chinchilla Didier",
+              "vote": "Sí"
+            },
+            {
+              "name": "Lopera Monsalve MarÍa Eugenia",
+              "vote": "Sí"
+            },
+            {
+              "name": "López Rodríguez Nelson Javier",
+              "vote": "Sí"
+            },
+            {
+              "name": "Macea Gómez José Gutemberg",
+              "vote": "Sí"
+            },
+            {
+              "name": "Mejía Nuñez Luis Alfonso",
+              "vote": "Sí"
+            },
+            {
+              "name": "Monedero Rivera Álvaro Henry",
+              "vote": "Sí"
+            },
+            {
+              "name": "Montoya Montoya Santiago",
+              "vote": "Sí"
+            },
+            {
+              "name": "Moreno Hurtado Gustavo Adolfo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Noreña Arboleda María Irma",
+              "vote": "Sí"
+            },
+            {
+              "name": "Omaña Ortíz Deyci Alejandra",
+              "vote": "Sí"
+            },
+            {
+              "name": "Padilla Villarraga Andrea",
+              "vote": "No"
+            },
+            {
+              "name": "Peralta Epieyú Martha Isabel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Pineda García Marcos Daniel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Posada Caicedo María Clara",
+              "vote": "No"
+            },
+            {
+              "name": "Quintero Cardona Esteban",
+              "vote": "No"
+            },
+            {
+              "name": "Racero Mayorca David Ricardo",
+              "vote": "Sí"
+            },
+            {
+              "name": "Restrepo Carmona Daniel",
+              "vote": "Sí"
+            },
+            {
+              "name": "Rodríguez Chaparro Walter Alfonso",
+              "vote": "Sí"
+            },
+            {
+              "name": "Rúa Sánchez Luis Carlos",
+              "vote": "No"
+            },
+            {
+              "name": "Sánchez Arango Duvalier",
+              "vote": "No"
+            },
+            {
+              "name": "Sánchez León Óscar Hernán",
+              "vote": "Sí"
+            },
+            {
+              "name": "Torres Villalba Camilo Andrés",
+              "vote": "Sí"
+            },
+            {
+              "name": "Villalba Gómez María Lucía",
+              "vote": "Sí"
+            },
+            {
+              "name": "Villamizar Meneses Óscar Leonardo",
+              "vote": "No"
+            },
+            {
+              "name": "Zuleta López Isabel Cristina",
+              "vote": "Sí"
+            },
+            {
+              "name": "Zuleta Murgas Claudia Margarita",
+              "vote": "No"
+            },
+            {
+              "name": "Zuluaga Navarro Kamelia Edith",
+              "vote": "Sí"
+            },
+            {
+              "name": "García Gómez Juan Carlos",
+              "vote": "Sí"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Expediente de Cámara",
+          "url": "https://www.camara.gov.co/vigilancia-y-control-regalias-2027-2028/"
+        },
+        {
+          "label": "Expediente de Senado",
+          "url": "https://leyes.senado.gov.co/api/get_detalle_pdly.php?id=10212"
+        },
+        {
+          "label": "Registros nominales del 9 de diciembre",
+          "url": "https://app.senado.gov.co/backend/api/public/v1/votes?format=json&start_at=2026-12-09&end_at=2026-12-09"
+        },
+        {
+          "label": "Registros nominales del 10 de diciembre",
+          "url": "https://app.senado.gov.co/backend/api/public/v1/votes?format=json&start_at=2026-12-10&end_at=2026-12-10"
+        }
+      ],
+      "decisionIds": [
+        "senado-reciente-2026-12-09-8633-10170",
+        "senado-reciente-2026-12-10-8634-10170"
+      ]
+    }
+  ]
+}

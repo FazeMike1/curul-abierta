@@ -1,0 +1,447 @@
+{
+  "resumen": {
+    "cut": {
+      "year": 2026,
+      "month": 11
+    },
+    "sectors": [
+      {
+        "name": "Transporte",
+        "budget": 12910677910869.00,
+        "initial": 15555396320902.00,
+        "paid": 2955349594148.90
+      },
+      {
+        "name": "Inclusión Social y Reconciliación",
+        "budget": 10741329099789.00,
+        "initial": 10751247531812.00,
+        "paid": 7974658628838.45
+      },
+      {
+        "name": "Igualdad y Equidad",
+        "budget": 10164843165664.00,
+        "initial": 9418007224800.00,
+        "paid": 9099302242232.26
+      },
+      {
+        "name": "Minas y Energía",
+        "budget": 9791343681156.00,
+        "initial": 10141820157641.00,
+        "paid": 6669038036434.00
+      },
+      {
+        "name": "Educación",
+        "budget": 6803404739910.00,
+        "initial": 6820300451684.00,
+        "paid": 5063811709602.26
+      },
+      {
+        "name": "Trabajo",
+        "budget": 6762085254008.00,
+        "initial": 6782166091663.00,
+        "paid": 4534661026606.89
+      },
+      {
+        "name": "Hacienda",
+        "budget": 4672568875494.00,
+        "initial": 4908255934639.00,
+        "paid": 1721086064632.94
+      },
+      {
+        "name": "Salud y Protección Social",
+        "budget": 2928927121249.00,
+        "initial": 2622794514247.00,
+        "paid": 672140356862.59
+      },
+      {
+        "name": "Agricultura y Desarrollo Rural",
+        "budget": 2805132213337.00,
+        "initial": 3213561237490.00,
+        "paid": 1438232069100.62
+      },
+      {
+        "name": "Vivienda, Ciudad y Territorio",
+        "budget": 2475944425412.00,
+        "initial": 2578250963359.00,
+        "paid": 766043604789.95
+      },
+      {
+        "name": "Tecnologías de la Información y las Comunicaciones",
+        "budget": 1604331944442.00,
+        "initial": 1707851472581.00,
+        "paid": 1035571534942.06
+      },
+      {
+        "name": "Rama Judicial",
+        "budget": 847859906153.00,
+        "initial": 1449610576324.00,
+        "paid": 340018603099.42
+      },
+      {
+        "name": "Ambiente y Desarrollo Sostenible",
+        "budget": 743012131174.00,
+        "initial": 1114293796946.00,
+        "paid": 369103807792.87
+      },
+      {
+        "name": "Organismos de Control",
+        "budget": 716627748186.00,
+        "initial": 890028419756.00,
+        "paid": 258859788445.45
+      },
+      {
+        "name": "Cultura",
+        "budget": 693153511698.00,
+        "initial": 739343206058.00,
+        "paid": 365394118886.62
+      },
+      {
+        "name": "Planeación",
+        "budget": 613843387520.00,
+        "initial": 1027143072587.00,
+        "paid": 203630985814.39
+      },
+      {
+        "name": "Justicia y del Derecho",
+        "budget": 559229931988.00,
+        "initial": 705303629209.00,
+        "paid": 261537321703.07
+      },
+      {
+        "name": "Información Estadística",
+        "budget": 462640209951.00,
+        "initial": 522403554053.00,
+        "paid": 335439176171.80
+      },
+      {
+        "name": "Deporte y Recreación",
+        "budget": 437037260919.00,
+        "initial": 441892487504.00,
+        "paid": 328776243505.86
+      },
+      {
+        "name": "Registraduría",
+        "budget": 388562629583.00,
+        "initial": 396562629583.00,
+        "paid": 238891873670.74
+      },
+      {
+        "name": "Empleo Público",
+        "budget": 387139297407.00,
+        "initial": 411422826000.00,
+        "paid": 225644009081.42
+      },
+      {
+        "name": "Fiscalía",
+        "budget": 350643220300.00,
+        "initial": 407050542142.00,
+        "paid": 131574297525.40
+      },
+      {
+        "name": "Ciencia, Tecnología e Innovación",
+        "budget": 342562467776.00,
+        "initial": 348567095647.00,
+        "paid": 117268433678.90
+      },
+      {
+        "name": "Interior",
+        "budget": 337007559055.00,
+        "initial": 423042954339.00,
+        "paid": 139029059119.99
+      },
+      {
+        "name": "Comercio, Industria y Turismo",
+        "budget": 329929827106.00,
+        "initial": 333668558019.00,
+        "paid": 216035771948.82
+      },
+      {
+        "name": "Sistema Integral de Verdad, Justicia, Reparación y no Repetición",
+        "budget": 247846616095.00,
+        "initial": 265794300973.00,
+        "paid": 209287874291.95
+      },
+      {
+        "name": "Presidencia de la República",
+        "budget": 234706192617.00,
+        "initial": 324872965284.00,
+        "paid": 72388387336.08
+      },
+      {
+        "name": "Congreso de la República",
+        "budget": 200000000000.00,
+        "initial": 200000000000.00,
+        "paid": 148726916990.31
+      },
+      {
+        "name": "Relaciones Exteriores",
+        "budget": 163445253576.00,
+        "initial": 201092961587.00,
+        "paid": 68374386319.92
+      }
+    ],
+    "updatedAt": "2026-12-09T17:28:43Z",
+    "checkedAt": "2026-12-11T19:25:18Z"
+  },
+  "planes": {
+    "items": [
+      {
+        "name": "Desarrollo para todos (2006-2010)",
+        "count": 5646
+      },
+      {
+        "name": "Hacia un Estado Comunitario (2022-2006)",
+        "count": 4956
+      },
+      {
+        "name": "Pacto Por Colombia, Pacto por la Equidad (2019-2022)",
+        "count": 4882
+      },
+      {
+        "name": "Prosperidad para Todos (2010-2014)",
+        "count": 3860
+      },
+      {
+        "name": "Todos por un nuevo país (2014-2018)",
+        "count": 3396
+      }
+    ],
+    "updatedAt": "2025-12-14T17:47:45Z",
+    "checkedAt": "2026-12-11T19:25:18Z"
+  },
+  "proyectos": {
+    "cut": {
+      "year": 2026,
+      "month": 11
+    },
+    "items": [
+      {
+        "bpin": "202300000000429",
+        "title": "Fortalecimiento De Capacidades Y Disposición De Condiciones Y Oportunidades Que Promuevan El Desarrollo Integral De Las Niñas Niños Adolescentes Familias Y Comunidades A Nivel  Nacional",
+        "sector": "Igualdad y Equidad",
+        "budget": 7409774286888.00,
+        "initial": 6898719615157.00,
+        "paid": 6777322151521.23,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202300000000429"
+      },
+      {
+        "bpin": "202300000000204",
+        "title": "Implementación De Transferencias Monetarias Para Población En Situación De Pobreza O Vulnerabilidad A Nivel   Nacional",
+        "sector": "Inclusión Social y Reconciliación",
+        "budget": 7139453205554.00,
+        "initial": 7309938652304.00,
+        "paid": 6845014154078.30,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202300000000204"
+      },
+      {
+        "bpin": "202300000000248",
+        "title": "Subsidio Distribucion De Recursos Para Pagos Por Menores Tarifas Sector Electrico  Nacional",
+        "sector": "Minas y Energía",
+        "budget": 5700000000000.00,
+        "initial": 5700000000000.00,
+        "paid": 4361151304139.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202300000000248"
+      },
+      {
+        "bpin": "202400000000188",
+        "title": "Fortalecimiento De La Prestación Del Servicio De Formación Profesional Y El Reconocimiento De Saberes Previos Con Énfasis En Poblaciones Campesinas Y Populares En Colombia   Nacional",
+        "sector": "Trabajo",
+        "budget": 4554455152287.00,
+        "initial": 4554455152287.00,
+        "paid": 3488911881173.92,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202400000000188"
+      },
+      {
+        "bpin": "202300000000417",
+        "title": "Ampliación Del Programa De Alimentación Escolar A Nivel  Nacional",
+        "sector": "Educación",
+        "budget": 2989837267704.00,
+        "initial": 2989837267704.00,
+        "paid": 2962580329564.93,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202300000000417"
+      },
+      {
+        "bpin": "202300000000431",
+        "title": "Fortalecimiento De Capacidades Individuales Familiares E Institucionales Para Prevenir Y Atender La Materialización Del Riesgo La Amenaza Y/O Vulneración De Los Derechos De Los Niñas Niños Adolescentes Y Jóvenes  Nacional",
+        "sector": "Igualdad y Equidad",
+        "budget": 1832172258964.00,
+        "initial": 1660590000000.00,
+        "paid": 1602019568651.44,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202300000000431"
+      },
+      {
+        "bpin": "2021011000065",
+        "title": "Implementacion De Las Medidas De Reparacion En Las Victimas Del Conflicto Armado A Nivel  Nacional",
+        "sector": "Inclusión Social y Reconciliación",
+        "budget": 1624471124315.00,
+        "initial": 1624471124315.00,
+        "paid": 215999101216.34,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2021011000065"
+      },
+      {
+        "bpin": "202400000000162",
+        "title": "Ampliación Gradual Y Continua De La Capacidad Instalada En La Infraestructura Y Dotación Hospitalaria Para Mejorar El Acceso A Los Servicios De Salud  Nacional",
+        "sector": "Salud y Protección Social",
+        "budget": 1592068839109.00,
+        "initial": 1180443004351.00,
+        "paid": 187877906570.61,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202400000000162"
+      },
+      {
+        "bpin": "2018011000650",
+        "title": "Distribución De Recursos A Usuarios De Gas Combustible Por Red De Estratos 1 Y 2.  Nacional",
+        "sector": "Minas y Energía",
+        "budget": 1510000000000.00,
+        "initial": 1510000000000.00,
+        "paid": 1188409291023.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2018011000650"
+      },
+      {
+        "bpin": "2018011000914",
+        "title": "Construcción Tramo 1 De La Primera Línea De Metro De Bogotá Para Mejorar Las Condiciones De Movilidad De Sus Habitantes.  Bogotá",
+        "sector": "Hacienda",
+        "budget": 1235163689473.00,
+        "initial": 1235268665195.00,
+        "paid": 554411573733.02,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2018011000914"
+      },
+      {
+        "bpin": "2018011001151",
+        "title": "Subsidio Familiar De Vivienda  Nacional",
+        "sector": "Vivienda, Ciudad y Territorio",
+        "budget": 990475808261.00,
+        "initial": 990475808261.00,
+        "paid": 3198803771.40,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2018011001151"
+      },
+      {
+        "bpin": "202300000000455",
+        "title": "Implementación De La Política De Gratuidad Y Estrategias Para La Financiación Del Acceso La Permanencia Y La Graduación De Los Estudiantes En La Educación Superior  Nacional",
+        "sector": "Educación",
+        "budget": 903543427511.00,
+        "initial": 903543427511.00,
+        "paid": 668262243262.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202300000000455"
+      },
+      {
+        "bpin": "2018011001150",
+        "title": "Implementación Del Programa De Cobertura Condicionada Para Créditos De Vivienda Segunda Generación  Nacional",
+        "sector": "Vivienda, Ciudad y Territorio",
+        "budget": 751066899466.00,
+        "initial": 751067000000.00,
+        "paid": 511367950423.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2018011001150"
+      },
+      {
+        "bpin": "2022011000011",
+        "title": "Restauracion De Los Ecosistemas Degradados Del Canal Del Dique  Nacional",
+        "sector": "Transporte",
+        "budget": 663769312993.00,
+        "initial": 663769312993.00,
+        "paid": 63672412517.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2022011000011"
+      },
+      {
+        "bpin": "202400000000081",
+        "title": "Construcción Mejoramiento Y Dotación De Ambientes Educativos Para La Implementación De Estrategias Que Contribuyan A Incrementar La Cobertura Y Calidad En Los Niveles De Preescolar Básica Y Media En El Marco De La Formación Integral En Colombia  Nacional",
+        "sector": "Educación",
+        "budget": 607890666787.00,
+        "initial": 608000000000.00,
+        "paid": 414020664529.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202400000000081"
+      },
+      {
+        "bpin": "2022011000104",
+        "title": "Construccion De La Troncal De La Calle 13 Desde La Troncal Av. Las Americas Hasta El Limite De La Ciudad Rio Bogota Del Sistema Transmilenio.   Bogota",
+        "sector": "Hacienda",
+        "budget": 604667455386.00,
+        "initial": 616712059248.00,
+        "paid": 0.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2022011000104"
+      },
+      {
+        "bpin": "202300000000468",
+        "title": "Fortalecimiento Del Programa De Reforma Agraria Y Reforma Rural Integral  Nacional",
+        "sector": "Agricultura y Desarrollo Rural",
+        "budget": 566077098271.00,
+        "initial": 700000000000.00,
+        "paid": 345665860270.76,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202300000000468"
+      },
+      {
+        "bpin": "2020011000010",
+        "title": "Construccion Metro Ligero De La 80  Medellin",
+        "sector": "Hacienda",
+        "budget": 512558929227.00,
+        "initial": 512558929227.00,
+        "paid": 0.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2020011000010"
+      },
+      {
+        "bpin": "202300000000091",
+        "title": "Mejoramiento De Las Condiciones De Infraestructura De Las Instituciones De Educación Superior Públicas  Nacional",
+        "sector": "Educación",
+        "budget": 499997813212.00,
+        "initial": 500000000000.00,
+        "paid": 125819711495.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202300000000091"
+      },
+      {
+        "bpin": "202300000000009",
+        "title": "Fortalecimiento De Los Servicios Digitales Y De Tecnología Para La Transformación Digital De La Rama Judicial A Nivel  Nacional",
+        "sector": "Rama Judicial",
+        "budget": 497799024115.00,
+        "initial": 643797900312.00,
+        "paid": 223079303734.33,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=202300000000009"
+      },
+      {
+        "bpin": "2021011000134",
+        "title": "Fortalecimiento De Las Medidas De Prevencion Y Asistencia Para La Poblacion Victima A Nivel  Nacional",
+        "sector": "Inclusión Social y Reconciliación",
+        "budget": 480046762786.00,
+        "initial": 610046762786.00,
+        "paid": 306262754670.13,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2021011000134"
+      },
+      {
+        "bpin": "2018011000770",
+        "title": "Apoyo Plan Todos Somos Pazcifico En El Litoral Pacifico  Nacional",
+        "sector": "Hacienda",
+        "budget": 471444985907.00,
+        "initial": 471444985907.00,
+        "paid": 331960807874.43,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2018011000770"
+      },
+      {
+        "bpin": "2019011000264",
+        "title": "Construcción  Mejoramiento Y Mantenimiento De Infraestructura Para Conectar Territorios Gobiernos Y Poblaciones.  Nacional",
+        "sector": "Transporte",
+        "budget": 457103039791.00,
+        "initial": 466247531309.00,
+        "paid": 144822281869.69,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2019011000264"
+      },
+      {
+        "bpin": "2018011001166",
+        "title": "Mejoramiento Construcción Rehabilitación Operación Y Mantenimiento De La Concesión Autopista Al Mar 2   Antioquia",
+        "sector": "Transporte",
+        "budget": 443201573124.00,
+        "initial": 443201573124.00,
+        "paid": 98830717629.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2018011001166"
+      },
+      {
+        "bpin": "2018011001169",
+        "title": "Mejoramiento Construcciòn Rehabilitación Operaciòn Y Mantenimiento De La Concesiòn Autopista Al Mar 1 Departamento De Antioquia",
+        "sector": "Transporte",
+        "budget": 440897072997.00,
+        "initial": 440897072997.00,
+        "paid": 91537433236.00,
+        "url": "https://mapainversiones.dnp.gov.co/Home/FichaProyectosMenuAllUsers?Bpin=2018011001169"
+      }
+    ],
+    "hasMore": false,
+    "checkedAt": "2026-12-11T19:25:18Z"
+  }
+}

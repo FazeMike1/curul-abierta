@@ -1,0 +1,170 @@
+#requires -Version 7
+<#
+.SYNOPSIS
+  Actualiza los datos de Curul Abierta y, si todo pasa la verificación, publica dist/ en Cloudflare Pages.
+
+.DESCRIPTION
+  Pensado para correr cada noche con la tarea programada (scripts/programar-actualizacion.ps1).
+  - Cada paso es independiente: si uno falla, se restaura el archivo anterior y se sigue con los demás.
+  - Un archivo de salida solo se acepta si el script termina bien y el JSON resultante es válido.
+  - Publica solo si scripts/verificar_publicacion.py pasa (privacidad, CSP, contacto, archivos).
+  - El día 1 de cada mes renueva por completo la enumeración del CNE y el cruce con SECOP II.
+  - Deja un registro por corrida en data/logs/ (se conservan los 60 más recientes) y un resumen en data/logs/ultimo.json.
+
+.PARAMETER SinPublicar
+  Actualiza y verifica, pero no publica.
+
+.PARAMETER Completa
+  Fuerza la renovación completa del CNE y de SECOP aunque no sea día 1.
+
+.EXAMPLE
+  pwsh scripts/actualizar.ps1 -SinPublicar
+#>
+param(
+    [switch]$SinPublicar,
+    [switch]$Completa,
+    [string]$ProjectName = 'curul-abierta'
+)
+
+$ErrorActionPreference = 'Continue'
+$env:PYTHONIOENCODING = 'utf-8'
+$raiz = Split-Path -Parent $PSScriptRoot
+Set-Location $raiz
+
+$logs = Join-Path $raiz 'data/logs'
+New-Item -ItemType Directory -Force -Path $logs | Out-Null
+$inicio = Get-Date
+$sello = $inicio.ToString('yyyyMMdd-HHmm')
+$log = Join-Path $logs "actualizar-$sello.log"
+Start-Transcript -Path $log -Append | Out-Null
+
+# Evita dos corridas a la vez (por ejemplo, la nocturna y una manual).
+$candado = Join-Path $logs 'actualizar.lock'
+if (Test-Path $candado) {
+    $edad = (Get-Date) - (Get-Item $candado).LastWriteTime
+    if ($edad.TotalHours -lt 3) {
+        Write-Host "Ya hay una actualización en curso (candado de hace $([int]$edad.TotalMinutes) min). Se cancela." -ForegroundColor Yellow
+        Stop-Transcript | Out-Null
+        exit 2
+    }
+    Remove-Item $candado -Force
+}
+Set-Content -Path $candado -Value $PID
+
+$resultados = [System.Collections.Generic.List[object]]::new()
+
+function Test-Json([string]$ruta) {
+    if (-not (Test-Path $ruta)) { return $false }
+    try { Get-Content -Raw -Path $ruta | ConvertFrom-Json -Depth 100 | Out-Null; return $true } catch { return $false }
+}
+
+function Invoke-Paso {
+    param(
+        [string]$Nombre,
+        [string]$Comando,
+        [string[]]$Argumentos,
+        [string[]]$Salidas = @(),
+        [int]$MinutosMax = 40
+    )
+    Write-Host ""
+    Write-Host "== $Nombre" -ForegroundColor Cyan
+    $t0 = Get-Date
+    # Copia de seguridad de las salidas para restaurarlas si el paso falla.
+    $respaldos = @{}
+    foreach ($s in $Salidas) {
+        if (Test-Path $s) {
+            $copia = "$s.respaldo"
+            Copy-Item -Path $s -Destination $copia -Force
+            $respaldos[$s] = $copia
+        }
+    }
+    $proc = Start-Process -FilePath $Comando -ArgumentList $Argumentos -NoNewWindow -PassThru `
+        -RedirectStandardOutput "$log.tmp.out" -RedirectStandardError "$log.tmp.err"
+    $terminado = $proc.WaitForExit($MinutosMax * 60 * 1000)
+    if (-not $terminado) { try { $proc.Kill($true) } catch {} }
+    foreach ($f in "$log.tmp.out", "$log.tmp.err") {
+        if (Test-Path $f) { Get-Content $f | Select-Object -Last 40 | ForEach-Object { Write-Host "   $_" }; Remove-Item $f -Force }
+    }
+    $ok = $terminado -and $proc.ExitCode -eq 0
+    $motivo = if (-not $terminado) { "superó $MinutosMax min" } elseif ($proc.ExitCode -ne 0) { "código $($proc.ExitCode)" } else { '' }
+    if ($ok) {
+        foreach ($s in $Salidas) {
+            if ($s -like '*.json' -and -not (Test-Json $s)) { $ok = $false; $motivo = "JSON inválido: $s"; break }
+        }
+    }
+    if (-not $ok) {
+        foreach ($s in $respaldos.Keys) { Copy-Item -Path $respaldos[$s] -Destination $s -Force }
+        Write-Host "   FALLÓ ($motivo). Se conserva el dato anterior." -ForegroundColor Red
+    } else {
+        Write-Host "   OK" -ForegroundColor Green
+    }
+    foreach ($c in $respaldos.Values) { Remove-Item $c -Force -ErrorAction SilentlyContinue }
+    $resultados.Add([pscustomobject]@{ paso = $Nombre; ok = $ok; motivo = $motivo; segundos = [int]((Get-Date) - $t0).TotalSeconds })
+}
+
+try {
+    $mensual = $Completa -or $inicio.Day -eq 1
+    Write-Host "Actualización de Curul Abierta · $($inicio.ToString('yyyy-MM-dd HH:mm')) · $(if ($mensual) {'renovación completa'} else {'incremental'})"
+
+    # 1. Contratos de Senado y Cámara en SECOP II.
+    Invoke-Paso -Nombre 'Contratos del Congreso (SECOP II)' -Comando 'python' `
+        -Argumentos @('scripts/build-contracts.py') -Salidas @('dist/contracts-data.json')
+
+    # 2. Títulos oficiales de los proyectos votados (contexto para los sectores).
+    Invoke-Paso -Nombre 'Títulos de proyectos' -Comando 'python' `
+        -Argumentos @('scripts/proyectos_titulos.py') -Salidas @('dist/proyectos-titulos.json') -MinutosMax 20
+
+    # 3. Directorio interno que usan los cruces.
+    Invoke-Paso -Nombre 'Directorio de congresistas' -Comando 'node' `
+        -Argumentos @('scripts/roster.js') -Salidas @('data/roster.json') -MinutosMax 5
+
+    # 4. Financiación de campañas × SECOP II. Cada noche solo consulta documentos nuevos;
+    #    el día 1 de cada mes renueva la enumeración del CNE y vuelve a consultar todo SECOP.
+    $argsCampanas = if ($mensual) { @('scripts/campanas.py', '--refresh-enum') } else { @('scripts/campanas.py', '--reuse-secop') }
+    Invoke-Paso -Nombre 'Financiación de campañas' -Comando 'python' `
+        -Argumentos $argsCampanas -Salidas @('dist/campanas-data.json') -MinutosMax 60
+
+    # 5. Validación del registro curado de intereses (no modifica nada).
+    Invoke-Paso -Nombre 'Registro de intereses (validación)' -Comando 'python' `
+        -Argumentos @('scripts/intereses.py') -MinutosMax 5
+
+    # Los votos por municipio no se regeneran: el escrutinio de 2026 está cerrado.
+
+    # 6. Verificación previa a publicar.
+    Invoke-Paso -Nombre 'Verificación de publicación' -Comando 'python' `
+        -Argumentos @('scripts/verificar_publicacion.py') -MinutosMax 5
+    $verificado = $resultados[-1].ok
+    $interesesOk = ($resultados | Where-Object paso -eq 'Registro de intereses (validación)').ok
+
+    # 7. Publicación.
+    if ($SinPublicar) {
+        Write-Host "`n== Publicación omitida (-SinPublicar)." -ForegroundColor Yellow
+        $resultados.Add([pscustomobject]@{ paso = 'Publicación'; ok = $true; motivo = 'omitida'; segundos = 0 })
+    } elseif (-not $verificado -or -not $interesesOk) {
+        Write-Host "`n== No se publica: la verificación o la validación de intereses falló." -ForegroundColor Red
+        $resultados.Add([pscustomobject]@{ paso = 'Publicación'; ok = $false; motivo = 'verificación fallida'; segundos = 0 })
+    } else {
+        Write-Host "`n== Publicando en Cloudflare Pages ($ProjectName)" -ForegroundColor Cyan
+        $t0 = Get-Date
+        & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'publicar.ps1') -ProjectName $ProjectName
+        $ok = $LASTEXITCODE -eq 0
+        $resultados.Add([pscustomobject]@{ paso = 'Publicación'; ok = $ok; motivo = $(if ($ok) { '' } else { "código $LASTEXITCODE" }); segundos = [int]((Get-Date) - $t0).TotalSeconds })
+    }
+}
+finally {
+    $fallidos = @($resultados | Where-Object { -not $_.ok })
+    Write-Host ""
+    Write-Host "Resumen:" -ForegroundColor Cyan
+    $resultados | Format-Table -AutoSize | Out-String | Write-Host
+    [pscustomobject]@{
+        inicio    = $inicio.ToString('o')
+        fin       = (Get-Date).ToString('o')
+        registro  = (Split-Path $log -Leaf)
+        fallidos  = $fallidos.Count
+        pasos     = $resultados
+    } | ConvertTo-Json -Depth 5 | Set-Content -Path (Join-Path $logs 'ultimo.json') -Encoding utf8
+    Get-ChildItem $logs -Filter 'actualizar-*.log' | Sort-Object LastWriteTime -Descending | Select-Object -Skip 60 | Remove-Item -Force -ErrorAction SilentlyContinue
+    Remove-Item $candado -Force -ErrorAction SilentlyContinue
+    Stop-Transcript | Out-Null
+}
+exit $(if ($fallidos.Count) { 1 } else { 0 })

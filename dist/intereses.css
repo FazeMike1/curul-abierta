@@ -1,0 +1,36 @@
+/* Curul Abierta - sección "Intereses declarados y votos por sector" (usa tokens de diseno.css). */
+.int-section .int-block { margin-top: 18px; }
+.int-section .int-block:first-of-type { margin-top: 0; }
+.int-section h4 { margin: 0 0 8px; font-size: var(--fs-md, 1rem); font-weight: 700; color: var(--ink); }
+.int-nota { margin: 4px 0; color: var(--ink-3); font-size: var(--fs-sm, .875rem); overflow-wrap: anywhere; }
+.int-oficial { margin: 10px 0 0; display: flex; flex-direction: column; gap: 2px; }
+.int-oficial a, .int-decl a, .int-voto a { color: var(--accent); font-weight: 600; overflow-wrap: anywhere; }
+.int-oficial span { color: var(--ink-3); font-size: var(--fs-sm, .875rem); }
+.int-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.int-decl, .int-voto { padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); }
+.int-decl p, .int-voto p { margin: 4px 0 0; }
+.int-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.int-chip { padding: 2px 10px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: var(--fs-sm, .875rem); }
+.int-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.int-fila { display: grid; grid-template-columns: minmax(120px, 190px) 1fr auto; align-items: center; gap: 8px 12px; }
+.int-sector { color: var(--ink); font-weight: 600; }
+.int-barra { display: flex; height: 14px; background: var(--surface-3); border-radius: 7px; overflow: hidden; min-width: 0; }
+.int-barra i { display: block; height: 100%; }
+.int-si { background: var(--good); }
+.int-no { background: repeating-linear-gradient(45deg, var(--bad) 0 4px, var(--bad-soft) 4px 7px); outline: 1px solid var(--bad); outline-offset: -1px; }
+.int-otro { background: var(--ink-3); }
+.int-cuenta { color: var(--ink-2); font-size: var(--fs-sm, .875rem); white-space: nowrap; }
+.int-leyenda { margin: 10px 0 0; color: var(--ink-2); font-size: var(--fs-sm, .875rem); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.int-clave { display: inline-block; width: 18px; height: 10px; border-radius: 3px; }
+.int-voto { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
+.int-votos.is-collapsed .is-extra { display: none; }
+.int-eleccion { min-width: 36px; padding: 2px 8px; border-radius: var(--r-xs); border: 1px solid var(--line-strong); text-align: center; font-weight: 700; font-size: var(--fs-sm, .875rem); }
+.int-eleccion-si { background: var(--good-soft); color: var(--good); border-color: var(--good); }
+.int-eleccion-no { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+.int-etiqueta { display: inline-block; padding: 2px 8px; border-radius: var(--r-xs); background: var(--warn-soft); color: var(--warn); font-size: var(--fs-sm, .875rem); font-weight: 600; }
+.int-cautela { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid var(--warn); background: var(--warn-soft); color: var(--ink); font-size: var(--fs-sm, .875rem); }
+@media (max-width: 560px) {
+  .int-fila { grid-template-columns: 1fr; gap: 4px; }
+  .int-cuenta { white-space: normal; }
+  .int-voto { grid-template-columns: 1fr; gap: 6px; }
+}

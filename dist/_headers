@@ -1,0 +1,29 @@
+# Cabeceras de Cloudflare Pages para Curul Abierta.
+# El hash de script-src corresponde al único <script> en línea de index.html (aplica el tema).
+# Si cambia ese script, ejecuta `python scripts/verificar_publicacion.py` y pega el valor correcto.
+# frame-src permite el visor oficial de Sinergia (DNP) que se incrusta en la sección de inversión.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-u38DJ8S+YfgEuN8Bs/c+0zAzGz8BtkSVjEdldcNXGbY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.senado.gov.co https://app.senado.gov.co https://www.camara.gov.co; connect-src 'self' https://app.senado.gov.co https://www.datos.gov.co; frame-src https://sinergia20app.dnp.gov.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  X-Frame-Options: DENY
+
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/*.json
+  Cache-Control: public, max-age=3600
+
+/geo/*
+  Cache-Control: public, max-age=3600
+
+/*.js
+  Cache-Control: public, max-age=86400
+
+/*.css
+  Cache-Control: public, max-age=86400

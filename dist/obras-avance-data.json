@@ -1,0 +1,231 @@
+{
+  "retrievedAt": "2026-12-11",
+  "works": {
+    "2018011000034": {
+      "note": "Registro histórico puntual del contrato asociado al proyecto. La fuente no identifica la versión de línea base ni días de atraso. SECOP indexa un informe mensual de julio de 2026, pero no pudimos abrir el archivo (HTTP 403); el índice no acredita un par posterior de avance programado y ejecutado.",
+      "sources": [
+        {
+          "label": "Respuesta oficial INVÍAS a la Cámara, página 24",
+          "url": "https://www.camara.gov.co/sites/default/files/2024-08/RTA.INVIAS.PACTO%20BICENTENARIO.pdf#page=24"
+        },
+        {
+          "label": "Índice SECOP · Informe mensual de julio de 2026",
+          "url": "https://www.datos.gov.co/resource/dmgg-8hin.json?id_documento=868980777"
+        }
+      ],
+      "records": [
+        {
+          "id": "989-2021-invias-julio-2024",
+          "scope": "contrato",
+          "title": "Ruta de los Comuneros",
+          "contract": "989/2021",
+          "asOf": "2024-07-31",
+          "plannedPercent": 39.33,
+          "actualPercent": 39.8,
+          "baseline": "no-informada",
+          "delayDays": null,
+          "delayNote": "Medición a fin de julio de 2024, en respuesta de INVÍAS radicada el 28 de agosto de 2024. Interventoría: contrato 971/2021.",
+          "sources": [
+            {
+              "label": "Respuesta oficial INVÍAS a la Cámara, página 24",
+              "url": "https://www.camara.gov.co/sites/default/files/2024-08/RTA.INVIAS.PACTO%20BICENTENARIO.pdf#page=24"
+            },
+            {
+              "label": "Índice SECOP · Informe mensual de julio de 2026",
+              "url": "https://www.datos.gov.co/resource/dmgg-8hin.json?id_documento=868980777"
+            }
+          ]
+        }
+      ]
+    },
+    "2018011000439": {
+      "note": "Registros históricos puntuales de contratos asociados al proyecto. La fecha corresponde al comité; la fuente no identifica la versión de línea base ni días de atraso. El avance de un contrato no representa necesariamente todo el proyecto.",
+      "sources": [
+        {
+          "label": "Acta oficial de comité de seguimiento",
+          "url": "https://operaciones.colombiacompra.gov.co/sites/cce_public/files/cce_update_purchase_order/solicitud-modificacion-20221215232900-347317-1.pdf#page=77"
+        },
+        {
+          "label": "Acta oficial de comité de seguimiento",
+          "url": "https://operaciones.colombiacompra.gov.co/sites/cce_public/files/cce_update_purchase_order/modificacion_invias_oc_92253_r3.pdf#page=80"
+        }
+      ],
+      "records": [
+        {
+          "id": "1561-2021-acta-72",
+          "scope": "contrato",
+          "title": "Mojarras–Popayán, variante de Popayán y Pasto–Mojarras",
+          "contract": "1561-2021",
+          "asOf": "2022-12-15",
+          "plannedPercent": 85.13,
+          "actualPercent": 85.18,
+          "baseline": "no-informada",
+          "delayDays": null,
+          "delayNote": "Acta del comité celebrado el 14 y 15 de diciembre de 2022.",
+          "sources": [
+            {
+              "label": "Acta oficial de comité de seguimiento",
+              "url": "https://operaciones.colombiacompra.gov.co/sites/cce_public/files/cce_update_purchase_order/solicitud-modificacion-20221215232900-347317-1.pdf#page=77"
+            }
+          ],
+          "dateKind": "comite",
+          "dateLabel": "14–15 de diciembre de 2022"
+        },
+        {
+          "id": "1602-2020-comite-nov-2022",
+          "scope": "contrato",
+          "title": "Contrato de varios tramos en Antioquia, incluido La Pintada–Medellín",
+          "contract": "1602-2020",
+          "asOf": "2022-11-04",
+          "plannedPercent": 77.5,
+          "actualPercent": 69.3,
+          "baseline": "no-informada",
+          "delayDays": null,
+          "delayNote": "Comité celebrado el 3 y 4 de noviembre de 2022. El indicador abarca todo el contrato, no solo La Pintada–Medellín.",
+          "sources": [
+            {
+              "label": "Acta oficial de comité de seguimiento",
+              "url": "https://operaciones.colombiacompra.gov.co/sites/cce_public/files/cce_update_purchase_order/modificacion_invias_oc_92253_r3.pdf#page=80"
+            }
+          ],
+          "dateKind": "comite",
+          "dateLabel": "3–4 de noviembre de 2022"
+        }
+      ]
+    },
+    "2018011000462": {
+      "note": "El tramo El Viajano–Guayepo–Majagual coincide con parte del corredor del BPIN 2018011000462. El contrato 1528-2021 continúa hasta Achí y su registro SECOP no identifica ese BPIN. Los porcentajes abarcan el contrato completo. El índice SECOP identifica un informe mensual del contrato de obra 1998-2025 para junio de 2026, pero no pudimos abrir el archivo (HTTP 403).",
+      "sources": [
+        {
+          "label": "Índice SECOP · Informe mensual de junio de 2026",
+          "url": "https://www.datos.gov.co/resource/dmgg-8hin.json?id_documento=839265241"
+        },
+        {
+          "label": "INVÍAS · Listado oficial de proyectos de inversión 2025, página 1",
+          "url": "https://www.invias.gov.co/index.php/informacion-institucional/hechos-de-transparencia/informacion-financiera-y-contable/presupuesto-2025/19828-proyectos-de-inversion-2025/file#page=1"
+        }
+      ],
+      "records": [
+        {
+          "id": "1528-2021-acta-16",
+          "scope": "contrato",
+          "title": "El Viajano–Guayepo–Majagual y extensión a Achí",
+          "contract": "1528-2021",
+          "asOf": "2023-04-19",
+          "plannedPercent": 91.6,
+          "actualPercent": 93.94,
+          "baseline": "no-informada",
+          "delayDays": null,
+          "delayNote": "Los porcentajes abarcan el contrato completo, que comprende solo una parte del corredor y continúa hasta Achí. La fecha corresponde al comité, no necesariamente al corte de medición.",
+          "dateKind": "comite",
+          "dateLabel": "19 de abril de 2023",
+          "sources": [
+            {
+              "label": "INVÍAS · Acta 16, página 55",
+              "url": "https://operaciones.colombiacompra.gov.co/sites/cce_public/files/cce_update_purchase_order/modificacion_84523_0.pdf#page=55"
+            },
+            {
+              "label": "INVÍAS · Listado oficial de proyectos de inversión 2025, página 1",
+              "url": "https://www.invias.gov.co/index.php/informacion-institucional/hechos-de-transparencia/informacion-financiera-y-contable/presupuesto-2025/19828-proyectos-de-inversion-2025/file#page=1"
+            }
+          ]
+        },
+        {
+          "id": "1528-2021-acta-59",
+          "scope": "contrato",
+          "title": "El Viajano–Guayepo–Majagual y extensión a Achí",
+          "contract": "1528-2021",
+          "asOf": "2022-10-20",
+          "plannedPercent": 66,
+          "actualPercent": 75,
+          "baseline": "no-informada",
+          "delayDays": null,
+          "delayNote": "Los porcentajes abarcan el contrato completo, que comprende solo una parte del corredor y continúa hasta Achí. La fecha corresponde al comité, no necesariamente al corte de medición.",
+          "dateKind": "comite",
+          "dateLabel": "19–20 de octubre de 2022",
+          "sources": [
+            {
+              "label": "INVÍAS · Acta 59, página 60",
+              "url": "https://operaciones.colombiacompra.gov.co/sites/cce_public/files/cce_update_purchase_order/solicitud-modificacion-20221101183904-340072.pdf#page=60"
+            },
+            {
+              "label": "INVÍAS · Listado oficial de proyectos de inversión 2025, página 1",
+              "url": "https://www.invias.gov.co/index.php/informacion-institucional/hechos-de-transparencia/informacion-financiera-y-contable/presupuesto-2025/19828-proyectos-de-inversion-2025/file#page=1"
+            }
+          ]
+        }
+      ]
+    },
+    "2018011000476": {
+      "note": "Registros históricos puntuales de contratos asociados al proyecto. La fecha corresponde al comité; la fuente no identifica la versión de línea base ni días de atraso. El avance de un contrato no representa necesariamente todo el proyecto.",
+      "sources": [
+        {
+          "label": "Acta oficial de comité de seguimiento",
+          "url": "https://operaciones.colombiacompra.gov.co/sites/cce_public/files/cce_update_purchase_order/solicitud-modificacion-20221215232900-347317-1.pdf#page=14"
+        }
+      ],
+      "records": [
+        {
+          "id": "1684-2020-acta-72",
+          "scope": "contrato",
+          "title": "Duitama–Pamplona",
+          "contract": "1684-2020",
+          "asOf": "2022-12-15",
+          "plannedPercent": 70.65,
+          "actualPercent": 72.86,
+          "baseline": "no-informada",
+          "delayDays": null,
+          "delayNote": "Acta del comité celebrado el 14 y 15 de diciembre de 2022; el BPIN aparece en la página 15.",
+          "sources": [
+            {
+              "label": "Acta oficial de comité de seguimiento",
+              "url": "https://operaciones.colombiacompra.gov.co/sites/cce_public/files/cce_update_purchase_order/solicitud-modificacion-20221215232900-347317-1.pdf#page=14"
+            }
+          ],
+          "dateKind": "comite",
+          "dateLabel": "14–15 de diciembre de 2022"
+        }
+      ]
+    },
+    "2018011000478": {
+      "note": "Los PDF identificados en SECOP devolvieron HTTP 403 y el conjunto oficial de Ejecución Contratos no contiene filas para los contratos revisados. El plan de seguimiento preventivo de la Contraloría no informa avances físicos comparables.",
+      "sources": [
+        {
+          "label": "Índice SECOP · Informe de febrero, contrato 1531-2025",
+          "url": "https://www.datos.gov.co/resource/dmgg-8hin.json?id_documento=901415076"
+        },
+        {
+          "label": "Índice SECOP · Informe mensual de agosto de 2026, contrato 1588-2025",
+          "url": "https://www.datos.gov.co/resource/dmgg-8hin.json?id_documento=900501551"
+        },
+        {
+          "label": "Índice SECOP · Informe de supervisión de julio de 2026, interventoría 1620-2025",
+          "url": "https://www.datos.gov.co/resource/dmgg-8hin.json?id_documento=860315450"
+        },
+        {
+          "label": "Contraloría · Plan de seguimiento preventivo 2026, página 43",
+          "url": "https://www.contraloria.gov.co/documents/d/guest/pnvcf-2026-corto-plazo-aprobado-27-08-26#page=43"
+        }
+      ],
+      "records": []
+    },
+    "2018011000511": {
+      "note": "Los informes finales de interventoría identificados en SECOP devolvieron HTTP 403 y el conjunto oficial de Ejecución Contratos no contiene filas para los contratos 1628-2020 y 1871-2020. El informe de seguimiento al plan de mejoramiento presenta medidas administrativas, sin medir el cronograma de la obra.",
+      "sources": [
+        {
+          "label": "Índice SECOP · Informe final de interventoría",
+          "url": "https://www.datos.gov.co/resource/dmgg-8hin.json?id_documento=845962873"
+        },
+        {
+          "label": "Índice SECOP · Informe final de interventoría, contrato 1871-2020",
+          "url": "https://www.datos.gov.co/resource/dmgg-8hin.json?id_documento=845967995"
+        },
+        {
+          "label": "INVÍAS · Seguimiento al plan de mejoramiento CGR, julio de 2024, página 4",
+          "url": "https://www.invias.gov.co/index.php/normativa/politicas-y-lineamientos/hechos-de-transparencia/informes-control-interno/auditorias-internas/18437-informe-de-seguimiento-mensual-al-cumplimiento-del-plan-de-mejoramiento-cgr-julio-de-2024/file#page=4"
+        }
+      ],
+      "records": []
+    }
+  }
+}

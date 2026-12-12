@@ -1,0 +1,31 @@
+/* Página de metodología, datos personales y correcciones. Usa los tokens de diseno.css. */
+.met-wrap { max-width: 860px; }
+.met-head h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.08; margin: 6px 0 14px; color: var(--ink); }
+.met-lead { font-size: 18px; line-height: 1.6; color: var(--ink-2, var(--ink)); max-width: 68ch; }
+
+.met-index { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 8px; }
+.met-index a { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-size: 14px; background: var(--surface); }
+.met-index a:hover, .met-index a:focus-visible { border-color: var(--accent); color: var(--accent); }
+
+.met-block { padding: 28px 0; border-top: 1px solid var(--line); scroll-margin-top: 90px; }
+.met-block:first-of-type { border-top: 0; }
+.met-block h2 { font-size: 24px; line-height: 1.2; margin: 0 0 12px; color: var(--ink); }
+.met-block h3 { font-size: 17px; margin: 22px 0 6px; color: var(--ink); }
+.met-block p, .met-block li { font-size: 16px; line-height: 1.65; color: var(--ink-2, var(--ink)); max-width: 70ch; }
+.met-block ul { padding-left: 20px; margin: 0; display: grid; gap: 8px; }
+
+.met-block details { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 4px 18px; margin: 10px 0; }
+.met-block summary { cursor: pointer; font-weight: 600; padding: 12px 0; color: var(--ink); }
+.met-block summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+.met-block details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+
+.met-callout { border-top: 0; margin: 8px 0; padding: 22px 24px; border-radius: 14px; background: var(--surface); border-left: 4px solid var(--accent); }
+
+.met-mail { font-size: 19px !important; font-weight: 600; margin: 14px 0; }
+.met-mail a { color: var(--accent); overflow-wrap: anywhere; }
+.met-empty { color: var(--ink-3) !important; font-style: italic; }
+
+@media (max-width: 600px) {
+  .met-lead { font-size: 16px; }
+  .met-callout { padding: 18px; }
+}

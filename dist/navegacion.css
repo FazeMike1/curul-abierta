@@ -1,0 +1,23 @@
+main > section[hidden] {
+  display: none !important;
+}
+
+.view-back {
+  display: inline-flex;
+  margin-bottom: 1.5rem;
+  color: #8fdded;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.view-back:hover,
+.view-back:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+.bill-view .bill-catalog,
+.works-view .transport-works {
+  margin-top: 0;
+}

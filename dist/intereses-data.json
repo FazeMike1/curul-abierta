@@ -1,0 +1,11 @@
+{
+  "schema": "Registro curado a mano de declaraciones de la Ley 2013 de 2019 (bienes y renta, conflictos de interés, registro de intereses). No se descarga automáticamente: Función Pública no permite consulta automatizada. Cada entrada se verifica manualmente en el sitio oficial y se valida con scripts/intereses.py. Campos: updatedAt (AAAA-MM-DD); sectors (ids válidos de dist/sectores.js); people (objeto cuyas claves son ids de data/roster.json); por persona, declarations = lista de {type: 'conflictos' | 'bienes-renta' | 'registro-intereses', url (https, dominio .gov.co), publishedAt (opcional, AAAA-MM-DD), checkedAt (AAAA-MM-DD, cuándo se verificó), sectors (ids de sectores que la declaración menciona), note (texto breve y neutral)}.",
+  "updatedAt": "2026-12-12",
+  "sectors": [
+    "salud", "educacion", "minero-energetico", "hidrocarburos", "financiero", "agro-tierras",
+    "transporte-infraestructura", "tic-medios", "justicia-seguridad", "trabajo-pensiones",
+    "ambiente", "vivienda", "comercio-industria", "cultura-deporte", "hacienda-tributario",
+    "paz-victimas", "electoral-politico"
+  ],
+  "people": {}
+}

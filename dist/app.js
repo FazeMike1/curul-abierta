@@ -66,6 +66,7 @@
       });
     } else people.push({ ...selected });
   }
+  window.CURUL_COMPARAR_PEOPLE = people;
   const state = {
     chamber: "camara",
     query: "",
@@ -78,26 +79,11 @@
     govCategory: "all",
     recordQuery: "",
   };
-  const colors = [
-    "#457b59",
-    "#dda84b",
-    "#a86a55",
-    "#718cb2",
-    "#8a7599",
-    "#a3a967",
-    "#629995",
-    "#b88773",
-    "#9c8b70",
-    "#b1bdac",
-  ];
   const parties = [
     ...new Set(people.map((person) => person.party || "Sin dato verificado")),
   ].sort((a, b) => a.localeCompare(b, "es"));
-  const colorFor = (party) =>
-    colors[
-      Math.max(0, parties.indexOf(party || "Sin dato verificado")) %
-        colors.length
-    ];
+  // Color fijo por familia de partido (partidos.js); gris si no está disponible.
+  const colorFor = (party) => window.CURUL_PARTIDOS?.color(party) || "#9aa3b1";
   const categoryNames = {
     votacion: "Votación",
     proyecto: "Proyecto de ley",
@@ -260,6 +246,7 @@
         el("person-search").value = "";
         renderPeople();
         renderProfile();
+        window.CURUL_FICHA?.openPerson(person);
         const profile = el("profile");
         profile.tabIndex = -1;
         profile.scrollIntoView({
@@ -358,6 +345,7 @@
     state.tab = "resumen";
     renderPeople();
     renderProfile();
+    window.CURUL_FICHA?.openPerson(person);
     const profile = el("profile");
     const reduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -603,7 +591,7 @@
       .join("")
       .toUpperCase();
     const portrait = person.photo
-      ? `<span class="portrait-wrap"><span class="avatar" aria-hidden="true">${escape(initials)}</span><img class="profile-photo" src="${escape(person.photo)}" alt="" onload="this.classList.add('loaded')" onerror="this.remove()"></span>`
+      ? `<span class="portrait-wrap"><span class="avatar" aria-hidden="true">${escape(initials)}</span><img class="profile-photo" src="${escape(person.photo)}" alt=""></span>`
       : `<span class="avatar" aria-hidden="true">${escape(initials)}</span>`;
     const tab = state.tab;
     const attendance = person.attendance || [],
@@ -631,6 +619,16 @@
         ? `<p><strong>${votes.length} registros de proyectos y sesión procesados</strong></p><div class="profile-records" tabindex="0" aria-label="Registros de votaciones">${votes.map((item) => `<p><strong>${escape(item.title)}</strong><br>${escape(date(item.date))} · ${escape(item.choice || "Ver fuente")} ${item.source ? sourceLink(item.source, "Fuente") : ""}</p>`).join("")}</div>`
         : `<p><strong>Sin datos procesados</strong></p><p>El historial de votaciones está pendiente de incorporación y verificación en esta ficha.</p>${sourceLink(person.chamber === "senado" ? "https://app.senado.gov.co/open_data/" : "https://www.camara.gov.co/", "Consultar datos oficiales")}`;
     profile.innerHTML = `<div class="profile-top">${portrait}<div><span class="profile-tag">${escape(chamberName(person))}</span><h4 class="profile-name">${escape(person.name)}</h4><div class="profile-party">${escape(person.party || "Partido sin dato verificado")}</div></div></div><div class="profile-facts"><div class="fact"><small>Corporación</small><strong>${escape(chamberName(person))}</strong></div><div class="fact"><small>Circunscripción</small><strong>${escape(person.region || "Sin dato verificado")}</strong></div></div><div class="profile-tabs" role="group" aria-label="Información del perfil"><button type="button" data-tab="resumen" class="${tab === "resumen" ? "active" : ""}">Resumen</button><button type="button" data-tab="asistencia" class="${tab === "asistencia" ? "active" : ""}">Asistencia</button><button type="button" data-tab="votos" class="${tab === "votos" ? "active" : ""}">Votos</button></div><div class="profile-panel">${content}</div><div class="profile-actions"><a href="${validUrl(person.source)}" target="_blank" rel="noopener noreferrer">Ver fuente oficial</a><button type="button" id="share-person">Compartir perfil</button></div>`;
+    const compareButton = document.createElement("button");
+    compareButton.type = "button";
+    compareButton.textContent = "Añadir al comparador";
+    compareButton.addEventListener("click", () => {
+      const result = window.CURUL_COMPARAR?.add(person.id);
+      const labels = { agregado: "✓ Añadido al comparador", repetido: "✓ Ya está en el comparador", lleno: "El comparador ya tiene 6 personas" };
+      compareButton.textContent = labels[result] || "Comparador no disponible";
+      if (result === "agregado" || result === "repetido") toast("Abre la sección Comparar para verlo");
+    });
+    profile.querySelector(".profile-actions").append(compareButton);
     profile.querySelectorAll("[data-tab]").forEach((button) =>
       button.addEventListener("click", () => {
         state.tab = button.dataset.tab;
@@ -641,12 +639,8 @@
       const url = new URL(location.href);
       url.searchParams.set("persona", person.id);
       url.hash = "congreso";
-      try {
-        await navigator.clipboard.writeText(url.href);
-        toast("Enlace copiado");
-      } catch {
-        prompt("Copia este enlace para compartir", url.href);
-      }
+      const ok = await window.CURUL_NUCLEO.copiarEnlace(el("share-person"), url.href);
+      if (ok) toast("Enlace copiado");
     });
   }
   let recentRecords = [];
@@ -654,7 +648,7 @@
   let latestNominalDate = null;
   function renderNewsCoverage() {
     el("news-coverage").textContent =
-      `Consulta de fuentes: ${date(data.checkedAt) || "fecha no disponible"} · Selección de fuentes oficiales con cobertura parcial.${liveStatus === "ok" ? (latestNominalDate ? ` Último registro nominal del Senado: ${date(latestNominalDate)}, en la consulta de los últimos 7 días.` : " Sin registros nominales del Senado en la consulta de los últimos 7 días.") : liveStatus === "unavailable" ? " Consulta en línea del Senado no disponible." : ""}`;
+      `Consulta de fuentes: ${date(data.checkedAt) || "fecha no disponible"} · Selección de fuentes oficiales con cobertura parcial.${liveStatus === "ok" ? (latestNominalDate ? ` Último registro nominal del Senado conservado: ${date(latestNominalDate)}. La consulta automática cubre los últimos 7 días.` : " Sin registros nominales del Senado en la consulta de los últimos 7 días.") : liveStatus === "unavailable" ? " Consulta en línea del Senado no disponible." : ""}`;
   }
   function renderRecords() {
     const records = [...(data.records || []), ...recentRecords]
@@ -684,7 +678,7 @@
               )
               .join("");
             const heading = featured ? "h2" : "h3";
-            return `<article class="record-card news-card ${featured ? "news-lead" : "news-brief"}">
+            return `<article class="record-card news-card ${featured ? "news-lead" : "news-brief"}" data-record-id="${escape(item.id)}">
         <div class="news-card-top"><span class="record-type">${escape(categoryNames[item.category] || item.category)}</span><time${/^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ? ` datetime="${escape(item.date)}"` : ""}>${item.dateLabel ? `${escape(item.dateLabel)} ` : ""}${escape(date(item.date) || "Fecha por verificar")}</time></div>
         <${heading}>${escape(item.title)}</${heading}>
         <p class="news-body">${escape(item.body || item.subtitle || item.agency || "Congreso de Colombia")}</p>
@@ -697,6 +691,7 @@
           })
           .join("")
       : '<p class="empty">No hay registros para estos filtros.</p>';
+    document.dispatchEvent(new CustomEvent("curul:records-rendered"));
     document.querySelectorAll("[data-category]").forEach((button) => {
       const active = button.dataset.category === state.category;
       button.classList.toggle("active", active);
@@ -841,6 +836,7 @@
   const dialog = el("search-dialog");
   el("open-search").addEventListener("click", () => {
     dialog.showModal();
+    el("global-search").dispatchEvent(new Event("input"));
     el("global-search").focus();
   });
   el("close-search").addEventListener("click", () => dialog.close());
@@ -855,7 +851,32 @@
     const query = normalize(event.target.value);
     const results = el("global-results");
     results.replaceChildren();
+    const topics = (window.CURUL_ROUTES || []).filter((topic) =>
+      query.length < 2
+        ? ["congreso", "decisiones", "proyectos-vista", "costos", "contratos", "obras-vista", "mapa"].includes(topic.id)
+        : normalize(`${topic.title} ${topic.keywords}`).includes(query),
+    );
+    topics.forEach((topic) => {
+      const link = document.createElement("a");
+      link.href = `#${topic.hash}`;
+      link.className = "result-link";
+      link.innerHTML = `<strong>${escape(topic.title)}</strong><small>Explorar sección</small>`;
+      link.addEventListener("click", () => dialog.close());
+      results.append(link);
+    });
     if (query.length < 2) return;
+    const projectMatches = (window.CURUL_DOCUMENTED_PROJECTS || [])
+      .filter((project) => normalize(project.searchable).includes(query))
+      .slice(0, 5);
+    projectMatches.forEach((project) => {
+      const link = document.createElement("a");
+      link.href = `#proyecto-${project.id}`;
+      link.dataset.billLink = project.id;
+      link.className = "result-link";
+      link.innerHTML = `<strong>${escape(project.title)}</strong><small>Ver ficha del proyecto</small>`;
+      link.addEventListener("click", () => dialog.close());
+      results.append(link);
+    });
     const matches = people
       .filter((person) =>
         normalize(
@@ -882,6 +903,7 @@
         renderPeople();
         renderProfile();
         dialog.close();
+        window.CURUL_FICHA?.openPerson(person);
       });
       results.append(link);
     });
@@ -894,7 +916,7 @@
       link.innerHTML = `<strong>${escape(item.title)}</strong><small>${escape(categoryNames[item.category] || "Fuente oficial")} · Abrir fuente</small>`;
       results.append(link);
     });
-    if (!matches.length && !records.length)
+    if (!topics.length && !projectMatches.length && !matches.length && !records.length)
       results.textContent = "No encontramos resultados en esta selección.";
   });
   el("menu-toggle").addEventListener("click", () => {
@@ -908,47 +930,88 @@
       el("menu-toggle").setAttribute("aria-expanded", "false");
     }
   });
+  // Permite que otras vistas (p. ej. el hemiciclo de inicio) abran una ficha.
+  window.CURUL_SELECT_PERSON = (id, options = {}) => {
+    const person = people.find((item) => item.id === id);
+    if (!person) return false;
+    state.chamber = person.chamber;
+    state.selected = person;
+    state.party = "";
+    state.query = "";
+    el("person-search").value = "";
+    renderPeople();
+    renderProfile();
+    location.hash = "#congreso";
+    if (!options.silent) window.CURUL_FICHA?.openPerson(person);
+    return true;
+  };
   const selectedId = new URLSearchParams(location.search).get("persona");
   const deepLinkPerson = people.find((person) => person.id === selectedId);
   if (deepLinkPerson) {
     state.selected = deepLinkPerson;
     state.chamber = deepLinkPerson.chamber;
+    // Un enlace compartido abre directamente la ficha.
+    setTimeout(() => window.CURUL_FICHA?.openPerson(deepLinkPerson), 300);
   }
   renderPeople();
   renderProfile();
   renderAttendance();
   renderRecords();
   renderNewsCoverage();
-  if (window.CURUL_SENATE_RECENT?.load) {
-    window.CURUL_SENATE_RECENT.load()
-      .then((result) => {
-        liveStatus = result.status;
-        latestNominalDate = result.latestDate || null;
-        if (result.status === "ok") {
-          const curated = data.records || [];
-          recentRecords = (result.records || []).filter(
-            (item) =>
-              item.date > "2026-12-02" &&
-              !curated.some(
-                (existing) =>
-                  existing.id === item.id ||
-                  (existing.date === item.date &&
-                    existing.title === item.title &&
-                    existing.body === item.body),
-              ),
-          );
+  if (window.CURUL_CONGRESO_FUENTES?.init) {
+    window.CURUL_CONGRESO_FUENTES.init(people, () => {
+      renderAttendance();
+      renderProfile();
+    });
+  }
+  // Conservar las observaciones válidas si la consulta posterior falla.
+  const recentCacheKey = "curul-senate-recent-v1";
+  let lastRecentAttempt = 0;
+  try {
+    const cached = JSON.parse(localStorage.getItem(recentCacheKey) || "null");
+    if (cached && Array.isArray(cached.records)) {
+      recentRecords = cached.records;
+      latestNominalDate = cached.latestDate || null;
+      renderRecords();
+    }
+  } catch (_) {}
+  async function refreshRecent() {
+    if (document.hidden || Date.now() - lastRecentAttempt < 30 * 60 * 1000) return;
+    lastRecentAttempt = Date.now();
+    if (!window.CURUL_SENATE_RECENT?.load) {
+      liveStatus = "unavailable";
+      renderNewsCoverage();
+      return;
+    }
+    try {
+      const result = await window.CURUL_SENATE_RECENT.load();
+      liveStatus = result.status;
+      if (result.status === "ok") {
+        const curated = data.records || [];
+        const merged = new Map(recentRecords.map(item => [item.id, item]));
+        for (const item of result.records || []) {
+          if (item.date > "2026-12-02" && !curated.some(existing =>
+            existing.id === item.id || (existing.date === item.date && existing.title === item.title && existing.body === item.body))) merged.set(item.id, item);
         }
-        if (recentRecords.length) renderRecords();
-        renderNewsCoverage();
-      })
-      .catch(() => {
-        liveStatus = "unavailable";
-        renderNewsCoverage();
-      });
-  } else {
-    liveStatus = "unavailable";
+        recentRecords = [...merged.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1000);
+        latestNominalDate = [latestNominalDate, result.latestDate].filter(Boolean).sort().pop() || null;
+        try { localStorage.setItem(recentCacheKey, JSON.stringify({ records: recentRecords, latestDate: latestNominalDate })); } catch (_) {}
+        renderRecords();
+      }
+    } catch (_) { liveStatus = "unavailable"; }
     renderNewsCoverage();
   }
+  refreshRecent();
+  setInterval(refreshRecent, 30 * 60 * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshRecent(); });
   renderGovernment();
   renderSources();
 })();
+
+/* Fotos de perfil: sustituyen los manejadores en línea (onload/onerror) para cumplir la CSP sin
+   'unsafe-inline'. load y error no burbujean, pero sí se capturan en document. */
+{
+  const esFoto = (el) => el instanceof HTMLImageElement && el.matches("img.profile-photo");
+  document.addEventListener("load", (e) => { if (esFoto(e.target)) e.target.classList.add("loaded"); }, true);
+  document.addEventListener("error", (e) => { if (esFoto(e.target)) e.target.remove(); }, true);
+}

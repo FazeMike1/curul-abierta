@@ -1,0 +1,92 @@
+/* Financiación de campaña 2026 x SECOP II: sección de la ficha y vista global */
+.camp-section .camp-body { min-width: 0; }
+.camp-body, .camp-view { overflow-wrap: anywhere; }
+.camp-loading, .camp-empty, .camp-none { margin: 0; color: var(--ink-3); line-height: 1.55; }
+.camp-empty a, .camp-note a, .camp-sources a, .camp-secop a { color: var(--accent); }
+.camp-sub { margin: 22px 0 8px; font-size: var(--fs-md, 1rem); font-weight: 700; }
+
+/* Resumen */
+.camp-summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.camp-total { margin: 0; display: grid; }
+.camp-total span { color: var(--ink-3); font-size: var(--fs-sm, .85rem); }
+.camp-total strong { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.1rem); font-weight: 780; letter-spacing: -.03em; line-height: 1.1; }
+.camp-meta { margin: 0; color: var(--ink-3); font-size: var(--fs-sm, .85rem); }
+
+/* Barra apilada: cada tramo lleva además un patrón distinto, no solo color */
+.camp-bar { display: flex; height: 16px; margin: 14px 0 10px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line-strong); background: var(--surface-3, #edf1f6); }
+.camp-seg { min-width: 3px; }
+.camp-seg--own, .camp-key--own { background: var(--accent); }
+.camp-seg--don, .camp-key--don { background: repeating-linear-gradient(45deg, var(--ink-2, #3c4860) 0 3px, var(--surface, #fff) 3px 6px); }
+.camp-seg--cre, .camp-key--cre { background: radial-gradient(circle, var(--ink-2, #3c4860) 1.4px, var(--surface, #fff) 1.6px) 0 0 / 6px 6px; }
+.camp-seg--oth, .camp-key--oth { background: repeating-linear-gradient(0deg, var(--ink-3, #5f6b82) 0 2px, var(--surface, #fff) 2px 5px); }
+.camp-seg + .camp-seg { border-left: 1px solid var(--surface, #fff); }
+.camp-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.camp-legend li { display: grid; grid-template-columns: 14px 1fr auto auto; gap: 8px; align-items: center; font-size: var(--fs-sm, .9rem); }
+.camp-legend em { font-style: normal; color: var(--ink-3); min-width: 3.4em; text-align: right; }
+.camp-key { width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line-strong); }
+
+/* Destacado de contratistas */
+.camp-highlight { margin-top: 20px; padding: 16px; border: 1px solid var(--warn, #9a6400); border-left-width: 5px; border-radius: var(--r-sm, 10px); background: var(--warn-soft, #fdf3dc); color: var(--ink); }
+.camp-highlight h4 { margin: 0 0 6px; font-size: var(--fs-md, 1rem); font-weight: 720; }
+.camp-highlight p { margin: 0 0 8px; line-height: 1.5; }
+.camp-contractors { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 10px; }
+.camp-contractors > li { padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xs, 7px); }
+.camp-contractor-name span { color: var(--ink-3); font-size: .85em; margin-left: 4px; }
+.camp-contractor-gave { color: var(--ink-2); }
+.camp-secop p { margin: 4px 0; font-size: .92em; }
+.camp-entities { color: var(--ink-2); }
+.camp-recent summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.camp-recent ul { margin: 6px 0 0; padding-left: 18px; font-size: .88em; line-height: 1.5; }
+.camp-caution { margin: 10px 0 0; padding: 10px 12px; border-radius: var(--r-xs, 7px); background: var(--surface); border: 1px dashed var(--line-strong); color: var(--ink-2); font-size: var(--fs-sm, .9rem); line-height: 1.5; }
+
+/* Tablas */
+.camp-table-wrap { max-width: 100%; }
+.camp-table-wrap.is-collapsed .is-extra { display: none; }
+.camp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm, .92rem); }
+.camp-table caption { text-align: left; color: var(--ink-3); font-size: var(--fs-sm, .85rem); padding-bottom: 6px; }
+.camp-table th, .camp-table td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.camp-table thead th { color: var(--ink-3); font-weight: 650; font-size: .82em; border-bottom: 1px solid var(--line-strong); }
+.camp-table tbody th { font-weight: 600; }
+.camp-table small { display: block; margin-top: 2px; color: var(--ink-3); font-weight: 400; font-size: .85em; line-height: 1.35; }
+.camp-table .camp-num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.camp-table--rank .camp-num { white-space: normal; }
+.camp-note { margin: 12px 0 0; color: var(--ink-3); font-size: var(--fs-sm, .85rem); line-height: 1.5; }
+.camp-sources { margin: 12px 0 0; padding-left: 18px; color: var(--ink-3); font-size: var(--fs-sm, .85rem); line-height: 1.5; }
+
+/* Vista global */
+.camp-view { padding: 4px 0 40px; color: var(--ink); }
+.camp-head { max-width: 840px; margin-bottom: 1.2rem; }
+.camp-head h1 { margin: 0 0 .6rem; font-size: clamp(1.9rem, 1.2rem + 3vw, 3.4rem); line-height: 1.06; letter-spacing: -.04em; text-wrap: balance; }
+.camp-head h1 span { color: var(--accent); }
+.camp-head p { margin: 0; color: var(--ink-3); line-height: 1.6; }
+.camp-stats { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.camp-stats li { padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md, 14px); display: grid; gap: 2px; }
+.camp-stats strong { font-size: 1.6rem; letter-spacing: -.03em; }
+.camp-stats span { color: var(--ink-3); font-size: var(--fs-sm, .85rem); }
+.camp-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 16px 0 8px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md, 14px); }
+.camp-filters label { display: grid; gap: 4px; font-weight: 650; font-size: var(--fs-sm, .85rem); min-width: 0; }
+.camp-filters select, .camp-filters input { width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--r-xs, 7px); background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; }
+.camp-count { margin: 6px 2px 10px; color: var(--ink-3); font-size: var(--fs-sm, .85rem); }
+.camp-results { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md, 14px); padding: 10px 14px; }
+.camp-person { display: inline; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; text-align: left; text-decoration: underline; cursor: pointer; }
+.camp-donor { display: block; }
+.camp-unmatched { margin-top: 18px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md, 14px); }
+.camp-unmatched summary { cursor: pointer; font-weight: 650; }
+.camp-unmatched p { color: var(--ink-3); font-size: var(--fs-sm, .85rem); line-height: 1.5; }
+.camp-unmatched-list { margin: 0; padding-left: 18px; max-height: 320px; overflow: auto; font-size: var(--fs-sm, .85rem); line-height: 1.5; }
+.camp-unmatched-list span { color: var(--ink-3); }
+
+/* Foco visible */
+.camp-person:focus-visible, .camp-section a:focus-visible, .camp-view a:focus-visible, .camp-view summary:focus-visible,
+.camp-section summary:focus-visible, .camp-filters select:focus-visible, .camp-filters input:focus-visible, .camp-more:focus-visible {
+  outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px;
+}
+
+@media (max-width: 520px) {
+  .camp-legend li { grid-template-columns: 14px 1fr auto; }
+  .camp-legend em { display: none; }
+  .camp-table th, .camp-table td { padding: 8px 4px; }
+  .camp-highlight { padding: 12px; }
+  .camp-results { padding: 6px 8px; }
+  .camp-table--rank { font-size: .85rem; }
+}

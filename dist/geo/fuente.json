@@ -1,0 +1,12 @@
+{
+  "fuente": "Mapas Colombia, ytolosa",
+  "url": "https://github.com/ytolosa/mapas-colombia",
+  "archivos": {
+    "departamentos": "https://raw.githubusercontent.com/ytolosa/mapas-colombia/main/output/geojson/col_departamentos_inset_nacional.geojson",
+    "municipios": "https://raw.githubusercontent.com/ytolosa/mapas-colombia/main/output/geojson/col_municipios_inset_nacional.geojson"
+  },
+  "registros": {
+    "departamentos": 33,
+    "municipios": 1122
+  }
+}

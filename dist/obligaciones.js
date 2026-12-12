@@ -122,13 +122,7 @@
     }
 
     async function copyLink(item, control) {
-      try {
-        await navigator.clipboard.writeText(caseUrl(item));
-        control.textContent = 'Enlace copiado';
-      } catch (_) {
-        control.textContent = 'No se pudo copiar';
-      }
-      setTimeout(() => { if (control.isConnected) control.textContent = 'Copiar enlace'; }, 2500);
+      await window.CURUL_NUCLEO.copiarEnlace(control, caseUrl(item));
     }
 
     async function prepareRequest(item, section) {
@@ -160,10 +154,9 @@
         'Gracias por su atención.',
       ].filter((line, index) => line || index === 1 || index === 6).join('\n');
       const feedback = panel.querySelector('.trace-request__feedback');
-      try {
-        await navigator.clipboard.writeText(text.value);
+      if (await window.CURUL_NUCLEO.copiar(text.value, panel)) {
         feedback.textContent = 'Solicitud copiada. El texto también está disponible para revisión.';
-      } catch (_) {
+      } else {
         feedback.textContent = 'Selecciona y copia el texto de la solicitud.';
         text.focus();
         text.select();

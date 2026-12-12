@@ -287,7 +287,9 @@ def main():
     people = senate + chamber
     assert len({person["id"] for person in people}) == len(people)
     payload = {"people": people, "roomSeats": room_seats, "seatSource": ROOM, "updated": CUTOFF.isoformat()}
-    args.output.write_text("window.CURUL_COVERAGE = " + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+    # Formato empaquetado (diccionario de textos): ~85 % menos peso, mismo objeto en el navegador.
+    from coverage_pack import render
+    args.output.write_text(render(payload), encoding="utf-8")
     print(f"Senado: {len(senate)}; Cámara: {len(chamber)}; coincidencias exactas: {matched}; registros de asistencia: {sum(len(person.get('attendance', [])) for person in chamber)}; votos nominales: {vote_count}; posiciones unívocas: {positions}; puntos: {len(room_seats)}")
     print(f"Senado: {senate_attendance} grupos de asistencia, {senate_votes} grupos de voto, {ambiguous_votes} grupos de voto con opciones contradictorias excluidos")
 
