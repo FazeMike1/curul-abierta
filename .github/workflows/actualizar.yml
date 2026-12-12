@@ -1,0 +1,134 @@
+# Actualización nocturna y publicación de Curul Abierta en Cloudflare Pages.
+#
+# - Cada noche (02:00 hora de Colombia) renueva los datos que se pueden obtener desde servidores
+#   de GitHub, los guarda en el repositorio si pasan la verificación de privacidad y publica dist/.
+# - Cada push a main que toque dist/ publica de nuevo (por ejemplo, la actualización de campañas
+#   que se hace desde el PC, o una edición manual).
+# - Publica solo si existe el secreto CLOUDFLARE_API_TOKEN y la verificación completa pasa
+#   (incluido el correo de contacto).
+#
+# La financiación de campañas NO se procesa aquí: necesita los PDF del CNE, que traen cédulas
+# completas y nunca deben subirse ni quedar en cachés de un repositorio público. Se actualiza
+# desde el PC (scripts/actualizar.ps1), que hace push solo del resultado ya anonimizado.
+
+name: Actualizar y publicar
+
+on:
+  schedule:
+    - cron: "0 7 * * *" # 07:00 UTC = 02:00 en Colombia
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: "Publicar en Cloudflare Pages al terminar"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - "dist/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-publicar
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONIOENCODING: utf-8
+      TZ: America/Bogota
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Instalar dependencias
+        run: python -m pip install --disable-pip-version-check "requests>=2.32,<3" "tzdata>=2024.1"
+
+      # Los pasos de datos no corren en un push: ese caso solo publica lo que se subió.
+      - name: Contratos del Congreso (SECOP II)
+        id: contratos
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: python scripts/build-contracts.py
+
+      - name: Títulos de proyectos (Cámara y Senado)
+        id: titulos
+        if: github.event_name != 'push'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: python scripts/proyectos_titulos.py
+
+      - name: Descartar archivos dañados
+        if: github.event_name != 'push'
+        run: |
+          for f in dist/contracts-data.json dist/proyectos-titulos.json; do
+            if ! python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" 2>/dev/null; then
+              echo "::warning::$f no es JSON válido; se restaura la versión anterior"
+              git checkout -- "$f"
+            fi
+          done
+          if [ "${{ steps.contratos.outcome }}" = "failure" ]; then git checkout -- dist/contracts-data.json; echo "::warning::Contratos falló; se conserva el dato anterior"; fi
+          if [ "${{ steps.titulos.outcome }}" = "failure" ]; then git checkout -- dist/proyectos-titulos.json; echo "::warning::Títulos falló; se conserva el dato anterior"; fi
+
+      - name: Validar registro de intereses
+        run: python scripts/intereses.py
+
+      - name: Verificar datos (privacidad, archivos, CSP)
+        run: python scripts/verificar_publicacion.py --solo-datos
+
+      - name: Guardar datos nuevos en el repositorio
+        if: github.event_name != 'push'
+        run: |
+          git add dist/
+          if git diff --cached --quiet; then
+            echo "Sin cambios en los datos."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Datos: actualización automática $(date +%F)"
+            git push origin HEAD:main
+          fi
+
+      - name: Comprobar si se puede publicar
+        id: puede
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.publicar }}" != "true" ]; then
+            echo "Publicación desactivada en esta corrida."; echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -z "$TOKEN" ]; then
+            echo "::notice::Falta el secreto CLOUDFLARE_API_TOKEN: los datos se actualizaron, pero no se publica."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if ! python scripts/verificar_publicacion.py; then
+            echo "::warning::La verificación completa falló (por ejemplo, falta el correo de contacto): no se publica."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publicar en Cloudflare Pages
+        if: steps.puede.outputs.ok == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          PROYECTO: ${{ vars.CLOUDFLARE_PROJECT || 'curul-abierta' }}
+        run: |
+          if ! npx --yes wrangler@4 pages project list | grep -q "$PROYECTO"; then
+            npx --yes wrangler@4 pages project create "$PROYECTO" --production-branch main
+          fi
+          npx --yes wrangler@4 pages deploy dist --project-name "$PROYECTO" --branch main --commit-hash "$(git rev-parse HEAD)" --commit-message "$(git log -1 --format=%s)"

@@ -149,7 +149,12 @@ def main():
     if not os.path.isdir(RAIZ):
         print("No existe " + RAIZ)
         return 1
-    for f in (chequeo_archivos, chequeo_privacidad, chequeo_manejadores, chequeo_hash, chequeo_contacto):
+    # --solo-datos: comprueba lo necesario para guardar datos en el repositorio (archivos,
+    # privacidad, CSP) sin exigir el contacto, que solo es requisito para publicar el sitio.
+    chequeos = [chequeo_archivos, chequeo_privacidad, chequeo_manejadores, chequeo_hash]
+    if "--solo-datos" not in sys.argv[1:]:
+        chequeos.append(chequeo_contacto)
+    for f in chequeos:
         f()
     print("Verificación previa a la publicación\n" + "=" * 40)
     fallos = 0
@@ -159,7 +164,8 @@ def main():
         for d in detalles:
             print("          " + d)
     print("=" * 40)
-    print("Todo en orden: puedes publicar." if not fallos else f"{fallos} comprobación(es) fallida(s): corrige antes de publicar.")
+    ok_msg = "Datos en orden (sin revisar el contacto)." if "--solo-datos" in sys.argv[1:] else "Todo en orden: puedes publicar."
+    print(ok_msg if not fallos else f"{fallos} comprobación(es) fallida(s): corrige antes de publicar.")
     return 1 if fallos else 0
 
 
