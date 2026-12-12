@@ -84,6 +84,9 @@ jobs:
           if [ "${{ steps.contratos.outcome }}" = "failure" ]; then git checkout -- dist/contracts-data.json; echo "::warning::Contratos falló; se conserva el dato anterior"; fi
           if [ "${{ steps.titulos.outcome }}" = "failure" ]; then git checkout -- dist/proyectos-titulos.json; echo "::warning::Títulos falló; se conserva el dato anterior"; fi
 
+      - name: Directorio interno de congresistas
+        run: node scripts/roster.js
+
       - name: Validar registro de intereses
         run: python scripts/intereses.py
 

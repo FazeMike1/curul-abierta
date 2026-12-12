@@ -1,21 +1,28 @@
 #requires -Version 7
 <#
 .SYNOPSIS
-  Actualiza los datos de Curul Abierta y, si todo pasa la verificación, publica dist/ en Cloudflare Pages.
+  Actualización de Curul Abierta desde este PC.
 
 .DESCRIPTION
-  Pensado para correr cada noche con la tarea programada (scripts/programar-actualizacion.ps1).
-  - Cada paso es independiente: si uno falla, se restaura el archivo anterior y se sigue con los demás.
-  - Un archivo de salida solo se acepta si el script termina bien y el JSON resultante es válido.
-  - Publica solo si scripts/verificar_publicacion.py pasa (privacidad, CSP, contacto, archivos).
-  - El día 1 de cada mes renueva por completo la enumeración del CNE y el cruce con SECOP II.
-  - Deja un registro por corrida en data/logs/ (se conservan los 60 más recientes) y un resumen en data/logs/ultimo.json.
+  Modo normal (tarea semanal, scripts/programar-actualizacion.ps1):
+  - Trae de GitHub lo que guardó la actualización nocturna de GitHub Actions.
+  - Renueva la financiación de campañas (CNE × SECOP II). Esto solo puede hacerse aquí:
+    los PDF del CNE traen cédulas completas y nunca se suben.
+  - Verifica privacidad y archivos, y sube a GitHub solo dist/campanas-data.json.
+    Ese push hace que GitHub Actions publique el sitio.
+  - La primera semana de cada mes renueva por completo la enumeración del CNE y SECOP.
+  Modo -Local: además actualiza contratos y títulos y publica desde este PC, sin GitHub.
+  Cada paso es independiente: si uno falla, se restaura el archivo anterior.
+  Registros en data/logs/ (los 60 más recientes) y resumen en data/logs/ultimo.json.
 
 .PARAMETER SinPublicar
-  Actualiza y verifica, pero no publica.
+  Actualiza y verifica, pero no sube a GitHub ni publica.
 
 .PARAMETER Completa
-  Fuerza la renovación completa del CNE y de SECOP aunque no sea día 1.
+  Fuerza la renovación completa del CNE y de SECOP.
+
+.PARAMETER Local
+  Hace todo desde este PC y publica con publicar.ps1 (respaldo si GitHub Actions no está disponible).
 
 .EXAMPLE
   pwsh scripts/actualizar.ps1 -SinPublicar
@@ -23,6 +30,7 @@
 param(
     [switch]$SinPublicar,
     [switch]$Completa,
+    [switch]$Local,
     [string]$ProjectName = 'curul-abierta'
 )
 
@@ -103,53 +111,74 @@ function Invoke-Paso {
 }
 
 try {
-    $mensual = $Completa -or $inicio.Day -eq 1
-    Write-Host "Actualización de Curul Abierta · $($inicio.ToString('yyyy-MM-dd HH:mm')) · $(if ($mensual) {'renovación completa'} else {'incremental'})"
+    $mensual = $Completa -or $inicio.Day -le 7
+    $modo = if ($Local) { 'local (publica desde este PC)' } else { 'PC + GitHub (campañas; GitHub Actions publica)' }
+    Write-Host "Actualización de Curul Abierta · $($inicio.ToString('yyyy-MM-dd HH:mm')) · $modo · $(if ($mensual) {'renovación completa'} else {'incremental'})"
 
-    # 1. Contratos de Senado y Cámara en SECOP II.
-    Invoke-Paso -Nombre 'Contratos del Congreso (SECOP II)' -Comando 'python' `
-        -Argumentos @('scripts/build-contracts.py') -Salidas @('dist/contracts-data.json')
+    if (-not $Local) {
+        # Trae lo que GitHub Actions guardó cada noche, para no pisarlo.
+        Invoke-Paso -Nombre 'Traer cambios de GitHub' -Comando 'git' -Argumentos @('pull', '--ff-only', '--quiet') -MinutosMax 5
+        if (-not $resultados[-1].ok) { throw 'No se pudo actualizar desde GitHub (¿hay cambios locales sin guardar?). Se cancela para no crear conflictos.' }
+    } else {
+        Invoke-Paso -Nombre 'Contratos del Congreso (SECOP II)' -Comando 'python' `
+            -Argumentos @('scripts/build-contracts.py') -Salidas @('dist/contracts-data.json')
+        Invoke-Paso -Nombre 'Títulos de proyectos' -Comando 'python' `
+            -Argumentos @('scripts/proyectos_titulos.py') -Salidas @('dist/proyectos-titulos.json') -MinutosMax 20
+    }
 
-    # 2. Títulos oficiales de los proyectos votados (contexto para los sectores).
-    Invoke-Paso -Nombre 'Títulos de proyectos' -Comando 'python' `
-        -Argumentos @('scripts/proyectos_titulos.py') -Salidas @('dist/proyectos-titulos.json') -MinutosMax 20
-
-    # 3. Directorio interno que usan los cruces.
+    # Directorio interno que usa el cruce de campañas.
     Invoke-Paso -Nombre 'Directorio de congresistas' -Comando 'node' `
         -Argumentos @('scripts/roster.js') -Salidas @('data/roster.json') -MinutosMax 5
 
-    # 4. Financiación de campañas × SECOP II. Cada noche solo consulta documentos nuevos;
-    #    el día 1 de cada mes renueva la enumeración del CNE y vuelve a consultar todo SECOP.
+    # Financiación de campañas × SECOP II. Solo aquí: necesita los PDF del CNE (con cédulas
+    # completas), que nunca salen de este PC. Semanal: consulta solo documentos nuevos;
+    # la primera semana de cada mes renueva la enumeración del CNE y todo SECOP.
     $argsCampanas = if ($mensual) { @('scripts/campanas.py', '--refresh-enum') } else { @('scripts/campanas.py', '--reuse-secop') }
     Invoke-Paso -Nombre 'Financiación de campañas' -Comando 'python' `
         -Argumentos $argsCampanas -Salidas @('dist/campanas-data.json') -MinutosMax 60
 
-    # 5. Validación del registro curado de intereses (no modifica nada).
     Invoke-Paso -Nombre 'Registro de intereses (validación)' -Comando 'python' `
         -Argumentos @('scripts/intereses.py') -MinutosMax 5
+    $interesesOk = $resultados[-1].ok
 
     # Los votos por municipio no se regeneran: el escrutinio de 2026 está cerrado.
 
-    # 6. Verificación previa a publicar.
-    Invoke-Paso -Nombre 'Verificación de publicación' -Comando 'python' `
-        -Argumentos @('scripts/verificar_publicacion.py') -MinutosMax 5
-    $verificado = $resultados[-1].ok
-    $interesesOk = ($resultados | Where-Object paso -eq 'Registro de intereses (validación)').ok
+    $argsVerif = if ($Local) { @('scripts/verificar_publicacion.py') } else { @('scripts/verificar_publicacion.py', '--solo-datos') }
+    Invoke-Paso -Nombre 'Verificación' -Comando 'python' -Argumentos $argsVerif -MinutosMax 5
+    $verificado = $resultados[-1].ok -and $interesesOk
 
-    # 7. Publicación.
     if ($SinPublicar) {
-        Write-Host "`n== Publicación omitida (-SinPublicar)." -ForegroundColor Yellow
-        $resultados.Add([pscustomobject]@{ paso = 'Publicación'; ok = $true; motivo = 'omitida'; segundos = 0 })
-    } elseif (-not $verificado -or -not $interesesOk) {
-        Write-Host "`n== No se publica: la verificación o la validación de intereses falló." -ForegroundColor Red
-        $resultados.Add([pscustomobject]@{ paso = 'Publicación'; ok = $false; motivo = 'verificación fallida'; segundos = 0 })
-    } else {
+        Write-Host "`n== Sin subir ni publicar (-SinPublicar)." -ForegroundColor Yellow
+        $resultados.Add([pscustomobject]@{ paso = 'Subir / publicar'; ok = $true; motivo = 'omitido'; segundos = 0 })
+    } elseif (-not $verificado) {
+        Write-Host "`n== No se sube ni se publica: la verificación falló." -ForegroundColor Red
+        $resultados.Add([pscustomobject]@{ paso = 'Subir / publicar'; ok = $false; motivo = 'verificación fallida'; segundos = 0 })
+    } elseif ($Local) {
         Write-Host "`n== Publicando en Cloudflare Pages ($ProjectName)" -ForegroundColor Cyan
         $t0 = Get-Date
         & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'publicar.ps1') -ProjectName $ProjectName
         $ok = $LASTEXITCODE -eq 0
         $resultados.Add([pscustomobject]@{ paso = 'Publicación'; ok = $ok; motivo = $(if ($ok) { '' } else { "código $LASTEXITCODE" }); segundos = [int]((Get-Date) - $t0).TotalSeconds })
+    } else {
+        # Solo se sube el resultado ya anonimizado; el push activa la publicación en GitHub Actions.
+        $t0 = Get-Date
+        git add -- dist/campanas-data.json
+        git diff --cached --quiet -- dist/campanas-data.json
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "`n== Campañas sin cambios: nada que subir." -ForegroundColor Green
+            $resultados.Add([pscustomobject]@{ paso = 'Subir a GitHub'; ok = $true; motivo = 'sin cambios'; segundos = 0 })
+        } else {
+            Write-Host "`n== Subiendo campañas a GitHub (Actions publicará)" -ForegroundColor Cyan
+            git commit --quiet -m "Datos: financiación de campañas $($inicio.ToString('yyyy-MM-dd'))" -- dist/campanas-data.json
+            $ok = $LASTEXITCODE -eq 0
+            if ($ok) { git push --quiet origin main; $ok = $LASTEXITCODE -eq 0 }
+            $resultados.Add([pscustomobject]@{ paso = 'Subir a GitHub'; ok = $ok; motivo = $(if ($ok) { '' } else { 'commit o push falló' }); segundos = [int]((Get-Date) - $t0).TotalSeconds })
+        }
     }
+}
+catch {
+    Write-Host "ERROR: $_" -ForegroundColor Red
+    $resultados.Add([pscustomobject]@{ paso = 'Corrida'; ok = $false; motivo = "$_"; segundos = 0 })
 }
 finally {
     $fallidos = @($resultados | Where-Object { -not $_.ok })
