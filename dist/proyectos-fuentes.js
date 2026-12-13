@@ -101,6 +101,27 @@
     };
   }
 
+  // Copia del catálogo de la legislatura vigente que deja la actualización diaria
+  // (scripts/datos_estaticos.py), para el sitio publicado, donde no hay servidor local.
+  let catalogPromise = null;
+  async function staticCatalog({ chamber, query, page, signal }) {
+    if (!catalogPromise) catalogPromise = getJson(new URL('proyectos-catalogo.json', location.href).href, signal).catch((error) => { catalogPromise = null; throw error; });
+    const all = await catalogPromise;
+    const part = all && all[chamber];
+    if (!part || !Array.isArray(part.items) || !part.items.length) throw new Error('Catálogo no disponible');
+    const term = normalize(query);
+    const matches = term
+      ? part.items.filter((item) => normalize([item.title, item.number, item.otherNumber, item.author].join(' ')).includes(term))
+      : part.items;
+    const offset = (page - 1) * 10;
+    return {
+      items: matches.slice(offset, offset + 10), total: matches.length, hasMore: matches.length > offset + 10,
+      checkedAt: part.checkedAt || all.generatedAt, source: part.source, latestAt: null,
+      coverage: part.coverage || 'Catálogo oficial.',
+      kind: 'catalog', published: true,
+    };
+  }
+
   async function load(options = {}) {
     const chamber = options.chamber === 'senado' ? 'senado' : 'camara';
     const query = String(options.query || '').trim().replace(/[\u0000-\u001f]/g, ' ').slice(0, 100);
@@ -119,8 +140,13 @@
         data = { ...data, kind: 'catalog' };
       } catch (error) {
         if (options.signal?.aborted) throw error;
-        if (chamber !== 'senado') throw error;
-        data = await senateActivity({ query, page, signal: options.signal });
+        try {
+          data = await staticCatalog({ chamber, query, page, signal: options.signal });
+        } catch (staticError) {
+          if (options.signal?.aborted) throw staticError;
+          if (chamber !== 'senado') throw error;
+          data = await senateActivity({ query, page, signal: options.signal });
+        }
       }
       if (!validResponse(data)) throw new Error('Datos incompletos');
       writeCache(key, data);

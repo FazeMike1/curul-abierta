@@ -31,11 +31,21 @@
     }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 20000);
-    try {
-      const response = await fetch("/api/curul/costos", { signal: controller.signal, cache: "no-store" });
-      if (!response.ok) throw new Error("Fuente no disponible");
-      const data = await response.json();
+    // Sin servidor local (sitio publicado), se usa la copia que deja la actualización diaria.
+    const fromUrl = async (url, extra) => {
+      const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+      if (!response.ok || !response.headers.get("content-type")?.includes("json")) throw new Error("Fuente no disponible");
+      const data = { ...(await response.json()), ...extra };
       if (!valid(data)) throw new Error("Datos incompletos");
+      return data;
+    };
+    try {
+      let data;
+      try { data = await fromUrl("/api/curul/costos", {}); }
+      catch (error) {
+        if (controller.signal.aborted) throw error;
+        data = await fromUrl("costos-pte.json", { published: true });
+      }
       try { localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data })); } catch (_) {}
       return data;
     } catch (error) {

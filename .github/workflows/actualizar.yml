@@ -92,10 +92,20 @@ jobs:
         timeout-minutes: 15
         run: python scripts/build-coverage.py "$RUNNER_TEMP/asistencia" dist/coverage.js --descargar
 
+      # Copias estáticas de lo que en el PC sirve el servidor local: catálogo de proyectos de la
+      # legislatura (Cámara y Senado) y último informe de ejecución presupuestal (PTE). Cada parte
+      # conserva su archivo anterior si su fuente falla.
+      - name: Catálogo de proyectos y costos (copias para el sitio publicado)
+        id: estaticos
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python scripts/datos_estaticos.py
+
       - name: Descartar archivos dañados
         if: github.event_name != 'push'
         run: |
-          for f in dist/contracts-data.json dist/proyectos-titulos.json; do
+          for f in dist/contracts-data.json dist/proyectos-titulos.json dist/proyectos-catalogo.json dist/costos-pte.json; do
             if ! python -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" "$f" 2>/dev/null; then
               echo "::warning::$f no es JSON válido; se restaura la versión anterior"
               git checkout -- "$f"
@@ -197,13 +207,14 @@ jobs:
             gh issue close "$ABIERTO" --comment "Campañas al día ($EDAD días)." || true
           fi
 
-      - name: Fallar si contratos, títulos o asistencia no se actualizaron
+      - name: Fallar si algún dato no se actualizó
         if: always() && github.event_name != 'push'
         run: |
           FALLOS=""
           if [ "${{ steps.contratos.outcome }}" = "failure" ]; then FALLOS="$FALLOS contratos"; fi
           if [ "${{ steps.titulos.outcome }}" = "failure" ]; then FALLOS="$FALLOS títulos"; fi
           if [ "${{ steps.asistencia.outcome }}" = "failure" ]; then FALLOS="$FALLOS asistencia"; fi
+          if [ "${{ steps.estaticos.outcome }}" = "failure" ]; then FALLOS="$FALLOS catálogo-de-proyectos/costos"; fi
           if [ -n "$FALLOS" ]; then
             echo "::error::No se actualizó:$FALLOS. Se conservó el dato anterior (ver los pasos de datos más arriba). Los demás datos se guardaron y publicaron."
             exit 1

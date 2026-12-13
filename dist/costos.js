@@ -108,6 +108,7 @@
     let state = "Fuente consultada en línea";
     if (data.offline) state = "Último dato guardado en este navegador; consulta actual no disponible";
     else if (data.stale) state = "Último dato guardado por el servidor; fuente temporalmente no disponible";
+    else if (data.published) state = "Copia de la fuente guardada en la actualización diaria";
     else if (data.clientCached || data.state === "cached") state = "Resultado de la última consulta";
     status.textContent = `Corte: ${cut}. ${state}. Última consulta de la fuente: ${checked} (hora de Colombia).`;
     source.href = data.source;

@@ -40,11 +40,21 @@
     if (state.q) params.set('q', state.q);
     try {
       const response = await fetch(`/api/curul/historial?${params}`, { cache: 'no-store' });
+      // Sitio publicado (sin servidor local): el historial vive en la base de datos del equipo que lo captura.
+      if (response.status === 404 && !response.headers.get('content-type')?.includes('json')) throw new Error('sin-servidor');
       if (!response.ok) throw new Error('No disponible');
       const data = await response.json();
       if (request !== state.request) return;
       results.innerHTML = `<p class="history-count">${escape(data.total)} registros ${state.id ? `· Identificación ${escape(state.id)}` : ''}</p>${data.items.length ? data.items.map(renderItem).join('') : '<div class="history-empty">No hay cambios registrados para esta selección. Activa «Incluir registros iniciales» para consultar las primeras versiones guardadas.</div>'}<nav class="history-pagination" aria-label="Páginas del historial"><button type="button" data-page="prev" ${state.page === 1 ? 'disabled' : ''}>Anterior</button><span>Página ${state.page}</span><button type="button" data-page="next" ${!data.hasMore ? 'disabled' : ''}>Siguiente</button></nav>`;
-    } catch { if (request === state.request) results.innerHTML = '<div class="history-empty">No fue posible consultar el historial. <button type="button" data-retry>Reintentar</button></div>'; }
+    } catch (error) {
+      if (request !== state.request) return;
+      if (error.message === 'sin-servidor') {
+        panel.querySelectorAll('.history-controls').forEach((node) => { node.hidden = true; });
+        results.innerHTML = '<div class="history-empty"><strong>El historial de versiones todavía no está disponible en esta versión pública.</strong> Las versiones anteriores de presupuestos, contratos y obras se guardan en el equipo que hace las capturas y se publicarán más adelante. Mientras tanto, cada cifra del sitio enlaza a su fuente oficial, donde se puede consultar su estado actual.</div>';
+        return;
+      }
+      results.innerHTML = '<div class="history-empty">No fue posible consultar el historial. <button type="button" data-retry>Reintentar</button></div>';
+    }
   }
   function filterFromLink() {
     const raw = sessionStorage.getItem('curul-historial-filtro');

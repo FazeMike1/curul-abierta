@@ -39,6 +39,17 @@
     const documented = await fetch("proyectos-data.json", { cache: "no-cache" })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Catálogo documental no disponible")))
       .catch(() => ({ projects: [], retrievedAt: null }));
+    // Sin servidor local (sitio publicado), se usa la copia diaria del catálogo de la legislatura.
+    let published = null;
+    const publishedCatalog = async (chamber) => {
+      if (!published) published = fetch("proyectos-catalogo.json", { signal: AbortSignal.timeout(30000) })
+        .then((r) => { if (!r.ok) throw new Error("Catálogo no disponible"); return r.json(); });
+      const all = await published;
+      const part = all && all[chamber];
+      if (!part || !Array.isArray(part.items)) throw new Error("Catálogo incompleto");
+      const total = Number.isFinite(part.total) ? part.total : part.items.length;
+      return { ...part, total, hasMore: part.items.length < total, legislature: all.legislature, latestAt: null, state: "cached", stale: false };
+    };
     const catalogs = await Promise.all(["camara", "senado"].map(async (chamber) => {
       try {
         const response = await fetch(`/api/curul/comparar/proyectos/${chamber}`, {
@@ -49,7 +60,7 @@
         if (!Array.isArray(data.items)) throw new Error("Catálogo incompleto");
         return data;
       } catch {
-        return null;
+        try { return await publishedCatalog(chamber); } catch { return null; }
       }
     }));
     const people = new Map();

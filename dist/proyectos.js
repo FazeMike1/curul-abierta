@@ -277,7 +277,7 @@
       livePrev.disabled = requestedPage <= 1;
       liveNext.disabled = !liveHasMore;
       const updated = data.latestAt ? `Último dato informado: ${date(data.latestAt)}. ` : "La fuente no informa fecha del último dato. ";
-      const freshness = data.state === "cached" ? "Última consulta guardada" : data.state === "snapshot" ? "Datos de respaldo" : "Consulta en línea";
+      const freshness = data.published ? "Copia guardada en la actualización diaria" : data.state === "cached" ? "Última consulta guardada" : data.state === "snapshot" ? "Datos de respaldo" : "Consulta en línea";
       const scope = data.coverage || (data.kind === "senate-votes" ? "Proyectos con votaciones nominales publicadas." : "Catálogo publicado por la corporación.");
       liveStatus.textContent = `${scope} ${updated}${freshness}: ${consultation(data.checkedAt)} (hora de Colombia).${force ? ` Verificado a las ${new Intl.DateTimeFormat("es-CO", { timeStyle: "short", timeZone: "America/Bogota" }).format(new Date())}.` : ""}`;
       if (force) flashButton(live.querySelector("[data-bill-live-refresh]"), "✓ Actualizado");
