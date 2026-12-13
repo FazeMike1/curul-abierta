@@ -66,6 +66,7 @@
   }
 
   function render(data) {
+    (window.CURUL_ULTIMO ||= {}).costos = data;
     window.dispatchEvent(new CustomEvent("curul:costos", { detail: data }));
     const sum = (field) => data.senado[field] + data.camara[field];
     const total = { budget: sum("budget"), obligated: sum("obligated"), paid: sum("paid"), rubros: {} };

@@ -374,6 +374,7 @@
   }
 
   function render() {
+    (window.CURUL_ULTIMO ||= {}).obras = works;
     window.dispatchEvent(new CustomEvent("curul:obras", { detail: works }));
     if (sourceStates.budget?.checkedAt && sourceStates.progress?.checkedAt) window.dispatchEvent(new CustomEvent("curul:obras-historial", { detail: { works, observadoEn: [sourceStates.budget.checkedAt, sourceStates.progress.checkedAt].sort()[0], respaldo: sourceStates.budget.state === 'snapshot' || sourceStates.progress.state === 'snapshot' } }));
     const query = normalize(search.value.trim());

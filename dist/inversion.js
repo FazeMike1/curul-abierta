@@ -61,6 +61,7 @@
     $(`investment-${prefix}page`).textContent = `Página ${Math.floor(offset / limit) + 1}`;
   };
   function renderSectors(data) {
+    (window.CURUL_ULTIMO ||= {}).inversion = data;
     window.dispatchEvent(new CustomEvent('curul:inversion', { detail: data }));
     cut = data.cut;
     const sectors = Array.isArray(data.sectors) ? data.sectors : [];
