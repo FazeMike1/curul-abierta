@@ -164,7 +164,15 @@ jobs:
           if ! npx --yes wrangler@4 pages project list | grep -q "$PROYECTO"; then
             npx --yes wrangler@4 pages project create "$PROYECTO" --production-branch main
           fi
-          npx --yes wrangler@4 pages deploy dist --project-name "$PROYECTO" --branch main --commit-hash "$(git rev-parse HEAD)" --commit-message "$(git log -1 --format=%s)"
+          # Reintentos: recién creado, Cloudflare puede tardar unos segundos en reconocer el proyecto.
+          for intento in 1 2 3; do
+            if npx --yes wrangler@4 pages deploy dist --project-name "$PROYECTO" --branch main --commit-hash "$(git rev-parse HEAD)" --commit-message "$(git log -1 --format=%s)"; then
+              exit 0
+            fi
+            echo "::warning::Intento $intento de publicación falló; se reintenta en 20 s."
+            sleep 20
+          done
+          exit 1
 
       # Avisos y fallo final: van al terminar, después de guardar y publicar lo que sí funcionó.
       - name: Avisar si las campañas están desactualizadas
