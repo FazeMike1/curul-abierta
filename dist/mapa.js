@@ -4,12 +4,30 @@
   const state = { departamentos: null, municipios: null, departamento: '', municipio: '', tipo: 'inversion', request: 0, page: 1, person: '' };
   const votos = { index: null, munis: null, names: null, detail: new Map(), loading: null };
   const cachedData = new Map();
-  async function fetchData(path) {
+  // Sin el servidor local (sitio estático), las consultas van directo a datos.gov.co (mapa-fuentes.js).
+  let apiMissing = false;
+  const territorialNames = () => {
+    const names = new Map();
+    for (const feature of [...(state.departamentos?.features || []), ...(state.municipios?.features || [])]) names.set(code(feature), name(feature));
+    return names;
+  };
+  async function fetchApi(path) {
     const response = await fetch(path, { cache: 'no-store' });
     if (response.status === 404 && !response.headers.get('content-type')?.includes('json')) throw new Error('api');
     if (!response.ok) throw new Error('unavailable');
     if (!response.headers.get('content-type')?.includes('json')) throw new Error('api');
     return response.json();
+  }
+  async function fetchData(path) {
+    const m = path.match(/^\/api\/curul\/territorio\/(inversion|contratos|obras|avance)\/([0-9]{2}(?:[0-9]{3})?)(?:\?page=([0-9]+))?$/);
+    const direct = () => window.CURUL_TERRITORIO.load(m[1], m[2], Number(m[3] || 1), territorialNames());
+    if (m && apiMissing && window.CURUL_TERRITORIO) return direct();
+    try {
+      return await fetchApi(path);
+    } catch (error) {
+      if (error.message === 'api' && m && window.CURUL_TERRITORIO) { apiMissing = true; return direct(); }
+      throw error;
+    }
   }
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const money = value => value == null || value === '' ? 'Sin dato informado' : '$' + new Intl.NumberFormat('es-CO', {maximumFractionDigits: 0}).format(Number(value));

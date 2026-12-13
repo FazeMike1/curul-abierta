@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import math
 import threading
+import unicodedata
 import time
 from functools import lru_cache
 from pathlib import Path
@@ -105,18 +106,38 @@ def _place(name):
                     else part.title() for index, part in enumerate(name.lower().split()))
 
 
+# SECOP no escribe los municipios de forma uniforme: con o sin tildes («Itagui»), conectores en
+# mayúscula («Guadalajara De Buga») o el nombre corto («Cúcuta»). Se consultan todas las variantes.
+# Mismo criterio que dist/mapa-fuentes.js.
+ALIAS_SECOP = {"54001": ["Cúcuta"], "19548": ["Piendamó"], "68406": ["Lebríja"], "13838": ["Turbaná"],
+               "05042": ["Santafé De Antioquia"], "05237": ["Don Matías"], "52835": ["Tumaco"],
+               "73443": ["Mariquita"], "13468": ["Mompós"], "05674": ["San Vicente"],
+               "05647": ["San Andrés"], "18094": ["Belén De Los Andaquies"]}
+SPECIAL = {"11": "Distrito Capital de Bogotá", "11001": "Bogotá",
+           "88": "San Andrés, Providencia y Santa Catalina", "13001": "Cartagena",
+           "76001": "Cali", "05001": "Medellín"}
+
+
+def _without_accents(text):
+    return unicodedata.normalize("NFC", "".join(c for c in unicodedata.normalize("NFD", text)
+                                                 if unicodedata.category(c) != "Mn"))
+
+
+def _variants(name):
+    connectors = _place(name)
+    every = " ".join(name.lower().split()).title()
+    return list(dict.fromkeys([connectors, every, _without_accents(connectors), _without_accents(every)]))
+
+
 def _location(code):
     catalogue = names()
-    special = {"11": "Distrito Capital de Bogotá", "11001": "Bogotá",
-               "88": "San Andrés, Providencia y Santa Catalina", "13001": "Cartagena",
-               "76001": "Cali", "05001": "Medellín"}
-    clauses = []
-    for field, key in (("departamento", code[:2]), ("ciudad", code)):
-        value = special.get(key, _place(catalogue[key])).replace("'", "''")
-        clauses.append(f"{field}='{value}'")
-        if len(code) == 2:
-            break
-    return " and ".join(clauses)
+    department = SPECIAL.get(code[:2], _place(catalogue[code[:2]])).replace("'", "''")
+    clause = f"departamento='{department}'"
+    if len(code) == 5:
+        cities = [SPECIAL[code]] if code in SPECIAL else _variants(catalogue[code])
+        cities += ALIAS_SECOP.get(code, [])
+        clause += " and ciudad in (" + ",".join("'" + c.replace("'", "''") + "'" for c in cities) + ")"
+    return clause
 
 
 def _contracts(kind, code, year, page):
