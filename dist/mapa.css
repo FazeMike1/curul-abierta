@@ -17,3 +17,5 @@
 .map-canvas.is-votos path:focus-visible{outline:none}
 @media(max-width:800px){.map-tabs button{padding:11px 4px;font-size:13px}.mv-go button{flex:1}}
 @media(prefers-reduced-motion:reduce){.map-canvas path{transition:none}}
+/* Celular: que el mapa aparezca en la primera pantalla (menos aire arriba y filtros en dos columnas). */
+@media(max-width:600px){#mapa .map-heading{margin-bottom:18px}#mapa .map-heading h1{font-size:36px;margin:8px 0 10px}#mapa .map-heading>p:last-child{font-size:15px;line-height:1.5}#mapa .map-visual{padding:14px}#mapa .map-controls{grid-template-columns:1fr 1fr;gap:8px}#mapa .map-controls select{padding:9px 8px;font-size:14px}#mapa .map-caption{margin-top:12px}}

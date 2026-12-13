@@ -18,6 +18,7 @@
 .camp-seg--own, .camp-key--own { background: var(--accent); }
 .camp-seg--don, .camp-key--don { background: repeating-linear-gradient(45deg, var(--ink-2, #3c4860) 0 3px, var(--surface, #fff) 3px 6px); }
 .camp-seg--cre, .camp-key--cre { background: radial-gradient(circle, var(--ink-2, #3c4860) 1.4px, var(--surface, #fff) 1.6px) 0 0 / 6px 6px; }
+.camp-seg--fin, .camp-key--fin { background: repeating-linear-gradient(135deg, var(--accent-strong, #163ba8) 0 2px, var(--surface, #fff) 2px 5px); }
 .camp-seg--oth, .camp-key--oth { background: repeating-linear-gradient(0deg, var(--ink-3, #5f6b82) 0 2px, var(--surface, #fff) 2px 5px); }
 .camp-seg + .camp-seg { border-left: 1px solid var(--surface, #fff); }
 .camp-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
@@ -61,7 +62,7 @@
 .camp-head p { margin: 0; color: var(--ink-3); line-height: 1.6; }
 .camp-stats { list-style: none; margin: 0 0 14px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
 .camp-stats li { padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md, 14px); display: grid; gap: 2px; }
-.camp-stats strong { font-size: 1.6rem; letter-spacing: -.03em; }
+.camp-stats strong { font-size: 1.6rem; letter-spacing: -.03em; color: var(--ink); }
 .camp-stats span { color: var(--ink-3); font-size: var(--fs-sm, .85rem); }
 .camp-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 16px 0 8px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md, 14px); }
 .camp-filters label { display: grid; gap: 4px; font-weight: 650; font-size: var(--fs-sm, .85rem); min-width: 0; }
@@ -83,6 +84,10 @@
 }
 
 @media (max-width: 520px) {
+  .camp-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .camp-stats li { padding: 8px 6px; gap: 0; text-align: center; }
+  .camp-stats strong { font-size: 1.25rem; line-height: 1.15; }
+  .camp-stats span { font-size: .72rem; line-height: 1.25; overflow-wrap: anywhere; hyphens: auto; }
   .camp-legend li { grid-template-columns: 14px 1fr auto; }
   .camp-legend em { display: none; }
   .camp-table th, .camp-table td { padding: 8px 4px; }

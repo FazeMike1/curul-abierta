@@ -16,8 +16,10 @@
 /index.html
   Cache-Control: no-cache
 
+# Los datos se renuevan cada noche: el navegador revalida (ETag) en cada visita para no
+# mezclar código nuevo con datos viejos.
 /*.json
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=0, must-revalidate
 
 /geo/*
   Cache-Control: public, max-age=3600
@@ -27,3 +29,12 @@
 
 /*.css
   Cache-Control: public, max-age=86400
+
+# coverage.js y data.js se regeneran sin cambiar su ?v=: revalidar siempre.
+/coverage.js
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
+/data.js
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate

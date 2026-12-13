@@ -9,6 +9,95 @@
   const save = (key, value) => { try { localStorage.setItem(prefix + key, JSON.stringify(value)); } catch (_) {} };
   const norm = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   const key = value => norm(value).split(' ').filter(Boolean).sort().join(' ');
+  // Emparejamiento de nombres entre fuentes: puerto de emparejar() en scripts/congreso_comun.py
+  // (mantener ambos iguales). Los alias y los senator_id vienen de coverage.js (aliases, senatorIds).
+  const CONECTORES = new Set(['DE', 'DEL', 'LA', 'LAS', 'LOS', 'Y', 'E']);
+  const plegar = value => String(value || '').toUpperCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/['\u2018\u2019\u00b4`]/g, '').replace(/[^A-Z0-9]+/g, ' ').trim();
+  const fichas = value => plegar(value).split(' ').filter(t => t && !CONECTORES.has(t));
+  const clave = value => fichas(value).sort().join(' ');
+  function distancia(a, b) {
+    if (a === b) return 0;
+    if (Math.abs(a.length - b.length) > 3) return 99;
+    let previa = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const actual = [i];
+      for (let j = 1; j <= b.length; j++) actual.push(Math.min(previa[j] + 1, actual[j - 1] + 1, previa[j - 1] + (a[i - 1] !== b[j - 1] ? 1 : 0)));
+      previa = actual;
+    }
+    return previa[b.length];
+  }
+  const tolerancia = token => token.length <= 3 ? 0 : 1;
+  function costo(a, b) {
+    const [corto, largo] = a.length <= b.length ? [a, b] : [b, a];
+    const iguales = corto.length === largo.length;
+    if (corto.length < (iguales ? 2 : 3)) return null;
+    const libres = [...largo];
+    let total = 0;
+    for (const token of [...corto].sort((x, y) => y.length - x.length)) {
+      let mejor = null, mejorD = 99;
+      for (const candidato of libres) { const d = distancia(token, candidato); if (d < mejorD) { mejor = candidato; mejorD = d; } }
+      if (mejor === null || mejorD > tolerancia(token) || mejorD > tolerancia(mejor)) return null;
+      total += mejorD;
+      libres.splice(libres.indexOf(mejor), 1);
+    }
+    if (total > (iguales ? 2 : 3)) return null;
+    return total + 0.25 * (largo.length - corto.length);
+  }
+  // Devuelve Map(indice_persona -> indice_registro): alias, misma clave única, o mejor candidato aproximado único.
+  function emparejar(personas, registros, nombrePersona, nombreRegistro, alias) {
+    alias = alias || {};
+    const clavesP = personas.map(p => clave(nombrePersona(p))), clavesR = registros.map(r => clave(nombreRegistro(r)));
+    const pares = new Map(), usadoR = new Set();
+    const libreP = i => !pares.has(i), libreR = j => !usadoR.has(j);
+    const unir = (i, j) => { pares.set(i, j); usadoR.add(j); };
+    const indexar = () => { const m = new Map(); clavesR.forEach((c, j) => { if (libreR(j)) { if (!m.has(c)) m.set(c, []); m.get(c).push(j); } }); return m; };
+    let indice = indexar();
+    for (let i = 0; i < personas.length; i++) {
+      const destino = Object.prototype.hasOwnProperty.call(alias, clavesP[i]) ? alias[clavesP[i]] : null;
+      const candidatos = destino ? (indice.get(destino) || []).filter(libreR) : [];
+      if (candidatos.length === 1) unir(i, candidatos[0]);
+    }
+    const cuentaP = new Map(), cuentaR = new Map();
+    clavesP.forEach((c, i) => { if (libreP(i)) cuentaP.set(c, (cuentaP.get(c) || 0) + 1); });
+    clavesR.forEach((c, j) => { if (libreR(j)) cuentaR.set(c, (cuentaR.get(c) || 0) + 1); });
+    indice = indexar();
+    for (let i = 0; i < personas.length; i++) {
+      if (libreP(i) && cuentaP.get(clavesP[i]) === 1 && cuentaR.get(clavesP[i]) === 1) unir(i, indice.get(clavesP[i])[0]);
+    }
+    const tokensR = registros.map(r => fichas(nombreRegistro(r)));
+    const candP = new Map(), candR = new Map();
+    personas.forEach((persona, i) => {
+      if (!libreP(i)) return;
+      const tokens = fichas(nombrePersona(persona));
+      tokensR.forEach((otros, j) => {
+        if (!libreR(j)) return;
+        const c = costo(tokens, otros);
+        if (c === null) return;
+        if (!candP.has(i)) candP.set(i, new Map());
+        if (!candR.has(j)) candR.set(j, new Map());
+        candP.get(i).set(j, c); candR.get(j).set(i, c);
+      });
+    });
+    const mejor = opciones => {
+      const orden = [...opciones.entries()].sort((a, b) => a[1] - b[1]);
+      return orden.length === 1 || orden[0][1] < orden[1][1] ? orden[0][0] : null;
+    };
+    for (const i of [...candP.keys()].sort((a, b) => a - b)) {
+      const j = mejor(candP.get(i));
+      if (j !== null && libreR(j) && mejor(candR.get(j)) === i) unir(i, j);
+    }
+    return pares;
+  }
+  const coverageAliases = chamber => (window.CURUL_COVERAGE && window.CURUL_COVERAGE.aliases && window.CURUL_COVERAGE.aliases[chamber]) || {};
+  // Sesión del Senado sin registro confiable (puerto de sesion_senado_confiable): menos de la mitad de
+  // las filas son de senadores actuales, o ninguna dice «Sí». No son ausencias: no hay registro.
+  function senateSessionReliable(rows, isCurrent) {
+    if (!rows.length) return { ok: false, reason: 'sin filas' };
+    const current = rows.filter(isCurrent).length;
+    if (current / rows.length < 0.5) return { ok: false, reason: `solo ${current} de ${rows.length} filas corresponden a senadores del período actual` };
+    if (!rows.some(row => norm(row.attended) === 'si')) return { ok: false, reason: `las ${rows.length} filas dicen «No» (registro sin capturar)` };
+    return { ok: true, reason: '' };
+  }
   const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const pretty = value => value ? new Date(value).toLocaleString('es-CO', { timeZone: 'America/Bogota', dateStyle: 'medium', timeStyle: 'short' }) : 'no informada';
   async function json(url) {
@@ -87,31 +176,57 @@
       return value;
     } catch (_) { return old ? { ...old, stale: true } : { rows: [], unavailable: true, start, end }; }
   }
+  // Senadores del sitio -> senator_id de la API: primero los ids publicados en coverage.js; el resto por nombre (alias + aproximado).
+  function senateIds(senators, rows) {
+    const byId = new Map(), ids = (window.CURUL_COVERAGE && window.CURUL_COVERAGE.senatorIds) || {};
+    const known = new Set(senators.map(p => p.id));
+    for (const [personId, apiId] of Object.entries(ids)) if (known.has(personId)) byId.set(String(apiId), senators.find(p => p.id === personId));
+    const placed = new Set(byId.values());
+    const pending = senators.filter(p => !placed.has(p));
+    if (pending.length) {
+      const live = new Map();
+      for (const row of rows) { const id = String(row.senator_id); if (!byId.has(id) && !live.has(id)) live.set(id, row.senator); }
+      const candidates = [...live.entries()].map(([id, name]) => ({ id, name }));
+      for (const [i, j] of emparejar(pending, candidates, p => p.name, c => c.name, coverageAliases('senado'))) byId.set(candidates[j].id, pending[i]);
+    }
+    return byId;
+  }
+  // Devuelve las sesiones sin registro confiable (no se publican como ausencias).
   function applyAttendance(people, rows) {
-    const byName = new Map();
-    for (const person of people.filter(p => p.chamber === 'senado')) {
-      const id = key(person.name);
-      if (!byName.has(id)) byName.set(id, []);
-      byName.get(id).push(person);
+    const senators = people.filter(p => p.chamber === 'senado');
+    const noData = [];
+    if (!senators.length) return noData;
+    const byId = senateIds(senators, rows);
+    const sessions = new Map();
+    for (const row of rows) {
+      const id = String(row.plenary_id) + '|' + String(row.plenary_created_at).slice(0, 10);
+      if (!sessions.has(id)) sessions.set(id, []);
+      sessions.get(id).push(row);
     }
     const groups = new Map();
-    for (const row of rows) {
-      const matches = byName.get(key(row.senator)) || [];
-      if (matches.length !== 1) continue;
-      const session = String(row.plenary_id), day = String(row.plenary_created_at).slice(0, 10);
-      const id = key(matches[0].name) + '|' + session + '|' + day;
-      if (!groups.has(id)) groups.set(id, { person: matches[0], session, day, statuses: new Set() });
-      groups.get(id).statuses.add(norm(row.attended));
+    for (const [id, list] of sessions) {
+      const [session, day] = id.split('|');
+      const verdict = senateSessionReliable(list, row => byId.has(String(row.senator_id)));
+      if (!verdict.ok) { noData.push({ chamber: 'senado', date: day, session, rows: list.length, reason: verdict.reason }); continue; }
+      for (const row of list) {
+        const person = byId.get(String(row.senator_id));
+        if (!person) continue;
+        const gid = person.id + '|' + id;
+        if (!groups.has(gid)) groups.set(gid, { person, session, day, statuses: new Set() });
+        groups.get(gid).statuses.add(norm(row.attended));
+      }
     }
     for (const group of groups.values()) {
       if (group.statuses.size !== 1) continue;
-      const status = [...group.statuses][0] === 'si' ? 'Asistió' : 'No asistió';
+      const present = [...group.statuses][0] === 'si';
+      const status = present ? 'Asistió' : 'No asistió';
       const source = BASE + 'assistances?format=json&start_at=' + group.day + '&end_at=' + group.day;
       const existing = group.person.attendance || [];
       if (existing.some(x => String(x.session) === group.session && x.date === group.day && x.status === status)) continue;
       // Existing contradictory curated evidence stays visible, rather than being silently replaced.
-      group.person.attendance = [...existing, { session: group.session, date: group.day, status, source }];
+      group.person.attendance = [...existing, { session: group.session, date: group.day, status, category: present ? 'presente' : 'ausente', source }];
     }
+    return noData.sort((a, b) => a.date.localeCompare(b.date));
   }
   async function cameraAttendance(force = false) {
     const old = read('camera-attendance');
@@ -120,7 +235,19 @@
       const data = await json('/api/curul/asistencia/camara');
       const source = new URL(data.source);
       if (source.protocol !== 'https:' || !(source.hostname === 'camara.gov.co' || source.hostname.endsWith('.camara.gov.co')) || !Array.isArray(data.rows) || !data.rows.length) throw new Error('Datos de Cámara no disponibles');
-      const valid = data.rows.filter(row => row && typeof row.name === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.date) && ['Asistió', 'Con excusa', 'Sin excusa'].includes(row.status)).map(row => ({name: row.name, date: row.date, status: row.status, source: source.href}));
+      // Se aceptan todos los estados de la hoja (Resolución, Incapacidad médica, Fuerza mayor…), clasificados con
+      // CURUL_ASISTENCIA (data.js), igual que en el generador; lo que no se reconoce se descarta.
+      const valid = [];
+      for (const row of data.rows) {
+        if (!row || typeof row.name !== 'string' || !row.name.trim() || !/^\d{4}-\d{2}-\d{2}$/.test(row.date) || typeof row.status !== 'string') continue;
+        const asistencia = window.CURUL_ASISTENCIA;
+        const known = asistencia && asistencia.category(row);
+        const found = known ? null : asistencia && asistencia.classify(row.status);
+        const category = known || (found && found.category);
+        if (!category) continue;
+        const detail = typeof row.detail === 'string' && row.detail ? row.detail : found && found.detail;
+        valid.push({ name: row.name, date: row.date, status: found ? found.status : row.status, category, ...(detail ? { detail } : {}), source: source.href });
+      }
       if (!valid.length) throw new Error('Formato de asistencia desconocido');
       const merged = new Map(((old && old.rows) || []).map(row => [key(row.name) + '|' + row.date + '|' + row.status, row]));
       for (const row of valid) merged.set(key(row.name) + '|' + row.date + '|' + row.status, row);
@@ -130,24 +257,25 @@
     } catch (_) { return old ? { ...old, stale: true } : { rows: [], unavailable: true }; }
   }
   function applyCameraAttendance(people, result) {
-    const byName = new Map();
-    for (const person of people.filter(p => p.chamber === 'camara')) {
-      const id = key(person.name);
-      if (!byName.has(id)) byName.set(id, []);
-      byName.get(id).push(person);
-    }
+    const members = people.filter(p => p.chamber === 'camara'), rows = result.rows || [];
+    if (!members.length || !rows.length) return;
+    const names = [...new Set(rows.map(row => row.name))];
+    const owner = new Map();
+    for (const [i, j] of emparejar(members, names, p => p.name, n => n, coverageAliases('camara'))) owner.set(names[j], members[i]);
     const groups = new Map();
-    for (const row of result.rows || []) {
-      const matches = byName.get(key(row.name)) || [];
-      if (matches.length !== 1) continue;
-      const id = key(row.name) + '|' + row.date;
-      if (!groups.has(id)) groups.set(id, { person: matches[0], date: row.date, statuses: new Set(), source: row.source || result.source });
-      groups.get(id).statuses.add(row.status);
+    for (const row of rows) {
+      const person = owner.get(row.name);
+      if (!person) continue;
+      const id = person.id + '|' + row.date;
+      if (!groups.has(id)) groups.set(id, { person, date: row.date, statuses: new Map(), source: row.source || result.source });
+      groups.get(id).statuses.set(row.status, row);
     }
     for (const group of groups.values()) {
       if (group.statuses.size !== 1) continue;
-      const status = [...group.statuses][0], existing = group.person.attendance || [];
-      if (!existing.some(x => x.date === group.date && x.status === status)) group.person.attendance = [...existing, { date: group.date, status, source: group.source }];
+      const [status, row] = [...group.statuses][0], existing = group.person.attendance || [];
+      if (!existing.some(x => x.date === group.date && x.status === status)) {
+        group.person.attendance = [...existing, { date: group.date, status, ...(row.category ? { category: row.category } : {}), ...(row.detail ? { detail: row.detail } : {}), source: group.source }];
+      }
     }
   }
   function init(people, onAttendance) {
@@ -196,8 +324,9 @@
       if (!force && Date.now() - lastAttendanceAttempt < TTL) return;
       lastAttendanceAttempt = Date.now();
       const result = await attendance(force);
-      applyAttendance(people, result.rows || []); onAttendance();
-      attendanceStatus.textContent = result.unavailable ? 'Asistencia del Senado: consulta no disponible. Se conservan los registros verificados.' : `Asistencia del Senado: consulta ${pretty(result.checkedAt)}, ventana ${result.start} a ${result.end}; puede incluir registros de consultas anteriores.${result.stale ? ' La consulta falló; se conserva la última copia.' : ''}`;
+      const noData = applyAttendance(people, result.rows || []); onAttendance();
+      const noRecord = noData.length ? ` Sin registro disponible (no se cuentan como ausencias): ${noData.map(x => x.date).join(', ')}.` : '';
+      attendanceStatus.textContent = result.unavailable ? 'Asistencia del Senado: consulta no disponible. Se conservan los registros verificados.' : `Asistencia del Senado: consulta ${pretty(result.checkedAt)}, ventana ${result.start} a ${result.end}; puede incluir registros de consultas anteriores.${result.stale ? ' La consulta falló; se conserva la última copia.' : ''}${noRecord}`;
     }
     let lastCameraAttempt = 0;
     async function updateCameraAttendance(force = false) {
@@ -227,9 +356,9 @@
   }
   async function refreshAttendance(people) {
     const [senate, camera] = await Promise.all([attendance(), cameraAttendance()]);
-    applyAttendance(people, senate.rows || []);
+    const sessionsNoData = applyAttendance(people, senate.rows || []);
     applyCameraAttendance(people, camera);
-    return { senate, camera };
+    return { senate: { ...senate, sessionsNoData }, camera };
   }
-  window.CURUL_CONGRESO_FUENTES = { init, roster, refreshAttendance };
+  window.CURUL_CONGRESO_FUENTES = { init, roster, refreshAttendance, emparejar, clave, senateSessionReliable };
 })();

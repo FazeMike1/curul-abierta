@@ -37,6 +37,12 @@
     const parsed = new Date(input);
     return Number.isNaN(parsed.getTime()) ? 'no informada' : new Intl.DateTimeFormat('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' }).format(parsed);
   };
+  const dayText = (input) => {
+    const parsed = new Date(input);
+    return !input || Number.isNaN(parsed.getTime()) ? '' : new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'America/Bogota' }).format(parsed);
+  };
+  // Los indicadores no traen fecha propia: comparten el corte del conjunto de datos del plan.
+  let planCut = '';
   const freshness = (data) => {
     const state = data.state === 'cached' ? 'Datos guardados' : data.state === 'snapshot' ? 'Instantánea incluida' : 'Consulta en línea';
     return [state, data.updatedAt ? `Fuente actualizada: ${date(data.updatedAt)}` : '', `Consulta: ${date(data.checkedAt)} (hora de Colombia)`].filter(Boolean).join(' · ');
@@ -101,7 +107,7 @@
       $('investment-indicators').innerHTML = items.length ? items.map((item) => `<article class="investment-item"><h5>${escape(item.name || 'Indicador sin nombre informado')}</h5>${item.line ? `<p>${escape(item.line)}</p>` : ''}<p>Unidad: ${escape(item.unit || 'No informada')}</p><dl><div><dt>Meta</dt><dd>${escape(value(item.target))}</dd></div><div><dt>Avance</dt><dd>${escape(value(item.actual))}</dd></div>${numeric(item.percent) ? `<div><dt>Porcentaje informado</dt><dd>${escape(value(item.percent))} %</dd></div>` : ''}</dl></article>`).join('') : '<p class="investment-info">No hay indicadores para esta consulta.</p>';
       indicatorHasMore = !!data.hasMore;
       more('indicator-', indicatorOffset, indicatorHasMore);
-      $('investment-plan-status').textContent = `${items.length} registros de indicadores en esta página. ${freshness(data)} · Los planes vigentes se consultan en Sinergia.`;
+      $('investment-plan-status').textContent = `${items.length} registros de indicadores en esta página${planCut ? ` · corte de los datos: ${dayText(planCut)}` : ''}. ${freshness({ ...data, updatedAt: data.updatedAt || planCut })} · Los planes vigentes se consultan en Sinergia.`;
       lastIndicatorInfo = $('investment-plan-status').textContent;
     } catch (error) {
       if (controller.signal.aborted) return;
@@ -135,7 +141,8 @@
       const items = Array.isArray(data.items) ? data.items : [], select = $('investment-plan'), selected = select.value;
       select.innerHTML = items.length ? items.map((item) => `<option value="${escape(item.name)}">${escape(item.name)}${numeric(item.count) ? ` (${escape(value(item.count))} registros)` : ''}</option>`).join('') : '<option value="">Sin planes disponibles</option>';
       if ([...select.options].some((option) => option.value === selected)) select.value = selected;
-      $('investment-plan-info').textContent = `Catálogo de registros del DNP. ${freshness(data)} · Los planes vigentes se consultan en Sinergia.`;
+      planCut = data.updatedAt || '';
+      $('investment-plan-info').textContent = `Catálogo de registros del DNP${planCut ? ` · corte de los datos: ${dayText(planCut)}` : ''}. ${freshness(data)} · Los planes vigentes se consultan en Sinergia.`;
       lastPlanInfo = $('investment-plan-info').textContent;
       indicatorOffset = 0;
       await loadIndicators(force);

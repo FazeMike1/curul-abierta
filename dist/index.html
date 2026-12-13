@@ -20,53 +20,64 @@
       name="description"
       content="Una mirada ciudadana al Congreso y la gestión pública en Colombia, con enlaces a fuentes oficiales."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Curul Abierta" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content="Curul Abierta · El Congreso, curul por curul" />
+    <meta property="og:description" content="Cómo votan, cuánto cuestan, quién financió sus campañas y en qué se gasta el dinero público. Cada dato enlaza a su fuente oficial." />
+    <meta property="og:url" content="https://curul-abierta.pages.dev/" />
+    <meta property="og:image" content="https://curul-abierta.pages.dev/assets/og-curul.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Curul Abierta: El Congreso, curul por curul. Fachada del Capitolio Nacional." />
+    <meta name="twitter:card" content="summary_large_image" />
     <title>Curul Abierta | Lo público, a la vista</title>
     <link rel="preload" href="fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="styles.css?v=5" />
     <link rel="stylesheet" href="inicio.css?v=6" />
     <link rel="stylesheet" href="visualizaciones.css?v=6" />
-    <link rel="stylesheet" href="mapa.css?v=8" />
+    <link rel="stylesheet" href="mapa.css?v=9" />
     <link rel="stylesheet" href="comparar.css?v=6" />
     <link rel="stylesheet" href="alertas.css?v=6" />
     <link rel="stylesheet" href="historial.css?v=6" />
     <link rel="stylesheet" href="diseno.css?v=9" />
     <link rel="stylesheet" href="ficha.css?v=3" />
     <link rel="stylesheet" href="intereses.css?v=1" />
-    <link rel="stylesheet" href="campanas.css?v=1" />
-    <link rel="stylesheet" href="metodologia.css?v=1" />
+    <link rel="stylesheet" href="campanas.css?v=2" />
+    <link rel="stylesheet" href="metodologia.css?v=2" />
     <script src="nucleo.js?v=1" defer></script>
-    <script src="partidos.js?v=5" defer></script>
-    <script src="ficha.js?v=6" defer></script>
+    <script src="partidos.js?v=6" defer></script>
+    <script src="ficha.js?v=8" defer></script>
     <script src="sectores.js?v=1" defer></script>
     <script src="intereses.js?v=2" defer></script>
-    <script src="votos-electorales.js?v=2" defer></script>
-    <script src="campanas.js?v=4" defer></script>
-    <script src="data.js?v=5" defer></script>
-    <script src="coverage.js?v=5" defer></script>
-    <script src="senate-recent.js?v=5" defer></script>
+    <script src="votos-electorales.js?v=3" defer></script>
+    <script src="campanas.js?v=5" defer></script>
+    <script src="data.js?v=8" defer></script>
+    <script src="coverage.js?v=7" defer></script>
+    <script src="senate-recent.js?v=6" defer></script>
     <script src="inversion-fuentes.js?v=5" defer></script>
     <script src="obligaciones-data.js?v=5" defer></script>
     <script src="captura-historial.js?v=6" defer></script>
     <script src="obligaciones.js?v=6" defer></script>
     <script src="costos-fuentes.js?v=5" defer></script>
-    <script src="costos.js?v=6" defer></script>
+    <script src="costos.js?v=7" defer></script>
     <script src="contracts-fuentes.js?v=5" defer></script>
-    <script src="alertas.js?v=5" defer></script>
-    <script src="contracts.js?v=5" defer></script>
+    <script src="alertas.js?v=6" defer></script>
+    <script src="contracts.js?v=6" defer></script>
     <script src="proyectos-fuentes.js?v=5" defer></script>
     <script src="proyectos.js?v=7" defer></script>
     <script src="obras-fuentes.js?v=5" defer></script>
-    <script src="obras.js?v=5" defer></script>
-    <script src="inversion.js?v=5" defer></script>
-    <script src="congreso-fuentes.js?v=7" defer></script>
-    <script src="app.js?v=8" defer></script>
-    <script src="comparar-votos.js?v=5" defer></script>
+    <script src="obras.js?v=6" defer></script>
+    <script src="inversion.js?v=6" defer></script>
+    <script src="congreso-fuentes.js?v=8" defer></script>
+    <script src="app.js?v=9" defer></script>
+    <script src="comparar-votos.js?v=6" defer></script>
     <script src="comparar-leyes.js?v=5" defer></script>
-    <script src="comparar.js?v=6" defer></script>
+    <script src="comparar.js?v=7" defer></script>
     <script src="mapa.js?v=7" defer></script>
     <script src="historial.js?v=5" defer></script>
     <script src="navegacion.js?v=10" defer></script>
-    <script src="inicio.js?v=5" defer></script>
+    <script src="inicio.js?v=6" defer></script>
     <script src="visualizaciones.js?v=5" defer></script>
   </head>
   <body>
@@ -570,7 +581,7 @@
           ><a href="#fuentes">Consulta las fuentes disponibles</a>
         </div>
       </section>
-      <section class="section wrap costs" id="costos" aria-labelledby="costs-title">
+      <section class="section wrap costs" id="costos" data-corte="2026-11" aria-labelledby="costs-title">
         <div class="section-heading">
           <div>
             <p class="eyebrow dark">Recursos públicos</p>
@@ -1043,11 +1054,11 @@
             <details open>
               <summary>Financiación de campañas y contratos del Estado</summary>
               <p>Se leen los informes de ingresos de las campañas al Congreso de 2026 que los candidatos reportan al Consejo Nacional Electoral en Cuentas Claras: aportes propios y de familiares (anexo 6.1B), donaciones y créditos de particulares (6.2B) y el consolidado (6B). Cada candidato se empareja con el directorio de congresistas por su nombre completo y su cámara, con el partido y el departamento como desempate.</p>
-              <p>El documento de cada aportante (NIT sin dígito de verificación, o cédula) se busca como proveedor en SECOP II. Solo cuenta como coincidencia si además el nombre del proveedor comparte al menos dos palabras significativas con el del aportante; las coincidencias que no se pueden verificar por nombre se marcan como tales. Los partidos y movimientos que aportan a sus propias campañas no se cruzan. El valor mostrado es el valor del contrato al firmarse; no incluye adiciones.</p>
+              <p>El documento de cada aportante (NIT sin dígito de verificación, o cédula) se busca como proveedor en SECOP II. Solo cuenta como coincidencia si además el nombre del proveedor comparte al menos dos palabras significativas con el del aportante; las coincidencias que no se pueden verificar por nombre se marcan como tales. Los partidos y movimientos que aportan a sus propias campañas no se cruzan. El valor mostrado es el valor del contrato al firmarse; no incluye adiciones. Los créditos de entidades financieras se toman del consolidado (anexo 6B) y se muestran aparte de los créditos de particulares; su detalle (anexo 6.3B) aún no se incorpora.</p>
             </details>
             <details>
               <summary>Votos por municipio</summary>
-              <p>Se usan los resultados del escrutinio de la Registraduría para Senado y Cámara del 8 de marzo de 2026 (archivo de mesas del Observatorio de la Registraduría), procesados por un tercero y publicados como datos abiertos con licencia CC-BY-4.0. Los votos se suman por municipio y se asignan al código DANE (DIVIPOLA) por departamento y nombre. Los votos en consulados se informan aparte. Quienes fueron elegidos en listas cerradas no tienen votos preferentes propios.</p>
+              <p>Se usan los resultados del escrutinio de la Registraduría para Senado y Cámara del 8 de marzo de 2026 (archivo de mesas del Observatorio de la Registraduría), procesados por un tercero y publicados como datos abiertos con licencia CC-BY-4.0. Los votos se suman por municipio y se asignan al código DANE (DIVIPOLA) por departamento y nombre. Los votos en consulados se informan aparte. Quienes fueron elegidos en listas cerradas no tienen votos preferentes propios. Las circunscripciones transitorias de paz y las curules del Estatuto de la Oposición no están en ese conjunto de datos; esas fichas lo indican.</p>
             </details>
             <details>
               <summary>Intereses declarados y votos por sector</summary>
@@ -1055,7 +1066,10 @@
             </details>
             <details>
               <summary>Asistencia, votaciones y contratos del Congreso</summary>
-              <p>La asistencia y los votos nominales provienen de los registros del Senado y de las actas de la Cámara; solo se muestran los que se han podido procesar. Los contratos del Senado y la Cámara se toman de SECOP II con sus modificaciones publicadas. Las alertas de contratación describen concentración y recurrencia; no califican la legalidad de un contrato.</p>
+              <p>La asistencia y los votos nominales del Senado provienen de su sistema de datos abiertos, emparejados por el identificador de cada senador. Los de la Cámara salen de su planilla oficial de asistencia a plenarias y de las actas. Cuando un nombre se escribe distinto entre fuentes, se empareja con reglas de normalización y una tabla de equivalencias publicada en el código; si algún congresista queda sin registros, la actualización se detiene en lugar de mostrarlo como ausente.</p>
+              <p>Se conservan todos los estados que registra la fuente y se agrupan en tres: <strong>asistió</strong>, <strong>ausencia justificada</strong> (excusa, incapacidad médica, fuerza mayor, comunicado o resolución de comisión oficial) y <strong>ausencia sin excusa</strong>. El porcentaje de asistencia es asistencias sobre sesiones registradas; las ausencias justificadas se muestran aparte. Las sesiones cuyo registro oficial está incompleto o corresponde a otro período no se cuentan como ausencias y se señalan como «sin registro disponible».</p>
+              <p>Cada votación indica el órgano donde ocurrió (plenaria o comisión). Quien no integra una comisión aparece como «no es integrante», nunca como ausente. Si el acta declara un conteo distinto de la lista nominal, se muestran ambos.</p>
+              <p>Los contratos del Senado y la Cámara se toman de SECOP II con sus modificaciones publicadas. Cuando un contrato pesa más del 15 % del total de su entidad se marca como «valor atípico», sin ocultarlo ni recalcular nada. Las alertas de contratación describen concentración y recurrencia; no califican la legalidad de un contrato.</p>
             </details>
           </section>
 

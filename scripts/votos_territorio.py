@@ -10,6 +10,9 @@ La cédula se usa únicamente para agregar y no se publica.
 import argparse, hashlib, json, os, re, shutil, socket, sys, time, unicodedata, urllib.error, urllib.parse, urllib.request, datetime, collections
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import congreso_comun as comun
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw" / "rnec"
 OUT = ROOT / "dist" / "votos"
@@ -151,6 +154,23 @@ def match_mun(dane, mname, dane_mun):
         if len(hits) == 1: return hits.pop()
     return None
 
+
+def candidatos_senado():
+    """Candidatos al Senado 2026 del escrutinio (lista, circunscripción, votos preferentes).
+
+    Devuelve dicts {name, list, circ, circName, votos}. No incluye cédulas. Lo usa
+    build-coverage.py para la circunscripción y la lista de elección de cada senador.
+    """
+    import duckdb
+    glob = (RAW / "cod_corporacion=001" / "cod_departamento=*" / "*.parquet").as_posix()
+    con = duckdb.connect()
+    rows = con.execute(f"""select cast(circunscripcion as varchar), min(circunscripcion_nombre), partido,
+        candidato_nombre, candidato_apellido, sum(votos)
+        from read_parquet('{glob}', hive_partitioning=true, union_by_name=true)
+        where tipo_registro = 'CANDIDATO' group by 3, 4, 5, 1""").fetchall()
+    return [{"name": f"{nom or ''} {ape or ''}".strip(), "list": partido, "circ": circ, "circName": cname, "votos": int(v or 0)}
+            for circ, cname, partido, nom, ape, v in rows]
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--no-download", action="store_true")
     args = ap.parse_args()
@@ -252,26 +272,52 @@ def build(agg, dep_rnec_name, dep_to_dane, unmatched_mun, mun_name, n_mun):
         reg = norm_loose(p["region"])
         if reg in SPECIAL_REGIONS: return True  # circunscripciones especiales/transitorias: no se ligan a un departamento
         return dep_to_dane(p["region"]) == RNEC_TO_DANE.get(c["dep"])
+    # Motivos explícitos para quienes no pueden estar en esta fuente (se publican en el índice).
+    def motivo_sin_datos(p):
+        reg = norm_loose(p["region"])
+        if reg in ("c i t r e p", "citrep"):
+            return ("Circunscripción Transitoria Especial de Paz (CITREP): el escrutinio de terceros solo trae las circunscripciones "
+                    "territorial, indígena y afro; no incluye las de paz")
+        if reg == "oposicion":
+            return "Curul del Estatuto de la Oposición: no sale de la votación preferente de una lista"
+        if p["chamber"] == "senado":
+            return "No figura como candidato en el escrutinio de Senado 2026 (curul que no sale de la votación de lista, por verificar)"
+        return "sin coincidencia en el escrutinio"
     for p in roster:
         want = "001" if p["chamber"] == "senado" else "002"
-        ptoks = toks(p["name"]); cands = []
-        for k, c in cand.items():
-            if c["corp"] != want: continue
-            ct = c["toks"]
-            if ct == ptoks or (len(ptoks & ct) >= 3 and len(ptoks & ct) / max(len(ptoks), len(ct)) >= 0.75 and len(ptoks ^ ct) <= 2):
-                if region_ok(p, c): cands.append((k, c))
-        if len(cands) > 1:  # desempate por partido, circunscripción
+        ptoks = toks(p["name"])
+        mine = [(k, c) for k, c in cand.items() if c["corp"] == want]
+        # 1) mismo conjunto de nombres; 2) regla laxa histórica; 3) emparejamiento aproximado (erratas, segundo nombre)
+        # Se usa el primer nivel que dé algún candidato, para que un homónimo parcial no oculte al exacto
+        # (p. ej. «Agudelo García Ana Paola» frente a «García Soto Ana Paola»).
+        niveles = [
+            lambda ct: ct == ptoks,
+            lambda ct: len(ptoks & ct) >= 3 and len(ptoks & ct) / max(len(ptoks), len(ct)) >= 0.75 and len(ptoks ^ ct) <= 2,
+            lambda ct: comun._costo(comun.fichas(p["name"]), comun.fichas(" ".join(sorted(ct)))) is not None,
+        ]
+        cands = []
+        for nivel in niveles:
+            cands = [(k, c) for k, c in mine if nivel(c["toks"]) and region_ok(p, c)]
+            if cands:
+                break
+        if len(cands) > 1:  # desempate por partido (propio o lista de elección)
             pn = norm_loose(p["party"])
             f = [(k, c) for k, c in cands if norm_loose(c["party"]) and (norm_loose(c["party"]) in pn or pn in norm_loose(c["party"]))]
             if len(f) >= 1: cands = f
+        if len(cands) > 1:  # desempate por circunscripción / departamento
+            f = [(k, c) for k, c in cands if region_ok(p, c) and norm_loose(p["region"]) not in SPECIAL_REGIONS and dep_to_dane(p["region"]) == RNEC_TO_DANE.get(c["dep"])]
+            if len(f) >= 1: cands = f
+        if len(cands) > 1 and all(c["total"] == 0 for _, c in cands) and len({(c["corp"], c["circ"], c["party"], c["toks"]) for _, c in cands}) == 1:
+            cands = cands[:1]   # inscripción duplicada de la misma persona en lista cerrada: no hay votos que repartir
         if len(cands) > 1: print("AMBIGUO", p["name"], [(c["party"], c["dep"], c["circ"], c["total"]) for _, c in cands])
         if len(cands) > 1:  # varias filas de la misma persona (p. ej. departamentos distintos): elegir la de más votos solo si es una
             top = sorted(cands, key=lambda kc: -kc[1]["total"])
             cands = top[:1] if top[0][1]["total"] > 2 * top[1][1]["total"] else cands
         if len(cands) == 1:
-            matched[p["id"]] = cands[0]; 
+            matched[p["id"]] = cands[0]
         else:
-            unmatched.append({"id": p["id"], "name": p["name"], "chamber": p["chamber"], "candidatos": len(cands), "motivo": "sin coincidencia en el escrutinio" if not cands else "homónimos ambiguos"})
+            unmatched.append({"id": p["id"], "name": p["name"], "chamber": p["chamber"], "candidatos": len(cands),
+                              "motivo": motivo_sin_datos(p) if not cands else "homónimos ambiguos"})
     print("emparejados:", len(matched), "de", len(roster), "sin emparejar:", len(unmatched))
     # --- salidas ---
     now = datetime.date.today().isoformat()

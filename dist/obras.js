@@ -80,6 +80,12 @@
     return `${notice}|${String(contract.reference || "").trim().toLocaleUpperCase("es")}`;
   }
 
+  // Reportes mensuales de ejecución agregada de MinHacienda ya verificados, por corte "AAAA-MM".
+  // Se enlaza solo el del corte mostrado; para otros cortes solo queda la fuente de datos.
+  const siifReports = {
+    "2026-11": "https://www.pte.gov.co/documents/d/pte/reporte-de-siif-ejecucion-agregada-a-noviembre?download=true",
+  };
+
   function mergeBudget(data) {
     const asOf = `${data.cut.year}-${String(data.cut.month).padStart(2, "0")}`;
     const byId = new Map(data.rows.map((row) => [row.bpin, row]));
@@ -336,7 +342,7 @@
         <p class="transport-budget-change">${escape(budgetChange(budget))} ${budget.asOf ? `Corte ${escape(date(budget.asOf))}.` : "Corte no informado."}</p>
         <p class="transport-cut">Pagos acumulados de la vigencia; excluyen reservas y cuentas por pagar de años anteriores.</p>
         <p class="transport-cut">${escape(sourceState("budget", work.bpin))}</p>
-        ${budgetSource} ${budget.year === 2026 && String(budget.asOf || "").startsWith("2026-11") ? source("https://www.pte.gov.co/documents/d/pte/reporte-de-siif-ejecucion-agregada-a-noviembre?download=true", "Reporte SIIF de MinHacienda") : ""}
+        ${budgetSource} ${siifReports[String(budget.asOf || "").slice(0, 7)] ? source(siifReports[String(budget.asOf).slice(0, 7)], "Reporte SIIF de MinHacienda") : ""}
       </div>
       <div class="transport-progress">
         <div><h5>Avance físico</h5><strong>${escape(progressValue)}</strong></div>

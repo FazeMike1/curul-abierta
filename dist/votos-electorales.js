@@ -52,7 +52,9 @@
       if (!el.isConnected) return;
       const entry = index.people && index.people[person.id];
       if (!entry) {
-        el.innerHTML = wrap(`${head("Elecciones de Congreso, 8 de marzo de 2026")}<p class="vf-note">No se encontró el detalle de votos por municipio para esta persona en la fuente utilizada.</p>`);
+        const missing = (index.unmatched || []).find((item) => item.id === person.id);
+        const reason = missing && missing.motivo ? String(missing.motivo).replace(/\.$/, "") : "";
+        el.innerHTML = wrap(`${head("Elecciones de Congreso, 8 de marzo de 2026")}<p class="vf-note">No hay detalle de votos por municipio para esta persona en la fuente utilizada.${reason ? ` Motivo: ${esc(reason)}.` : ""}</p>`);
         return;
       }
       if (entry.closedList) {

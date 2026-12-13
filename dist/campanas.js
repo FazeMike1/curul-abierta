@@ -110,15 +110,17 @@
     const own = Number(t.aportesPropios) || 0;
     const don = Number(t.donaciones) || 0;
     const cre = Number(t.creditos) || 0;
+    const fin = Number(t.creditosEntidades) || 0;
     const oth = Number(t.otros) || 0;
-    const parts = own + don + cre + oth;
+    const parts = own + don + cre + fin + oth;
     const total = Number(t.ingresos) || parts;
     const seg = [
       { key: "own", label: "Aportes propios y familiares", value: own },
       { key: "don", label: "Donaciones y contribuciones", value: don },
-      { key: "cre", label: "Créditos", value: cre },
-      { key: "oth", label: "Otros ingresos (créditos bancarios, anticipos, transferencias del partido)", value: oth },
-    ].filter((s) => s.value > 0 || s.key !== "oth");
+      { key: "cre", label: "Créditos de particulares", value: cre },
+      { key: "fin", label: "Créditos de entidades financieras (anexo 6.3B, no detallado)", value: fin },
+      { key: "oth", label: "Otros ingresos (anticipos, actos públicos, transferencias del partido)", value: oth },
+    ].filter((s) => s.value > 0 || (s.key !== "oth" && s.key !== "fin"));
     const barLabel = seg.map((s) => `${s.label}: ${cop(s.value)} (${pct(s.value, parts)})`).join("; ");
     const bar = parts > 0
       ? `<div class="camp-bar" role="img" aria-label="${escape(barLabel)}">${seg.filter((s) => s.value > 0).map((s) => `<span class="camp-seg camp-seg--${s.key}" style="flex:${Math.max(s.value, 1)} 1 0"></span>`).join("")}</div>`

@@ -93,21 +93,22 @@
         if (!row.date || !row.status) continue;
         const key = `${row.date}|${row.session || ''}`;
         if (!groups.has(key)) groups.set(key, new Set());
-        groups.get(key).add(row.status);
+        const kind = window.CURUL_ASISTENCIA.category(row);
+        if (kind) groups.get(key).add(kind);
       }
-      const valid = [...groups.entries()].filter(([, statuses]) => statuses.size === 1);
-      const count = status => valid.filter(([, statuses]) => statuses.has(status)).length;
+      const valid = [...groups.entries()].filter(([, kinds]) => kinds.size === 1);
+      const count = kind => valid.filter(([, kinds]) => kinds.has(kind)).length;
       const dates = valid.map(([key]) => key.slice(0, 10)).sort();
       const sourceState = person.chamber === 'senado' ? freshness.senate : freshness.camera;
       const personVotes = person.votes || [];
       byPerson[person.id] = {
-        attendance: { present: count('Asistió'), absent: count('No asistió') + count('Sin excusa'), excused: count('Con excusa'), total: valid.length, from: dates[0] || null, to: dates[dates.length - 1] || null, source: sourceState?.source || (person.chamber === 'senado' ? senateSource : cameraSource), checkedAt: sourceState?.checkedAt || null, stale: !!(sourceState?.stale || sourceState?.unavailable) },
+        attendance: { present: count('presente'), absent: count('ausente') + count('sin_excusa'), noExcuse: count('sin_excusa'), noData: count('ausente'), excused: count('justificada'), total: valid.length, from: dates[0] || null, to: dates[dates.length - 1] || null, source: sourceState?.source || (person.chamber === 'senado' ? senateSource : cameraSource), checkedAt: sourceState?.checkedAt || null, stale: !!(sourceState?.stale || sourceState?.unavailable) },
         votes: personVotes,
       };
       for (const vote of personVotes) {
         if (!vote.date || !vote.title || !vote.choice) continue;
         const id = [person.chamber, vote.date, vote.session || '', vote.project || vote.title].join('|');
-        if (!votes.has(id)) votes.set(id, { id, date: vote.date, title: vote.title, source: vote.source, choices: {} });
+        if (!votes.has(id)) votes.set(id, { id, date: vote.date, title: vote.title, source: vote.source, body: vote.body || '', choices: {} });
         const entry = votes.get(id);
         if (entry.choices[person.id] && entry.choices[person.id] !== vote.choice) entry.choices[person.id] = 'Registro contradictorio';
         else entry.choices[person.id] = vote.choice;

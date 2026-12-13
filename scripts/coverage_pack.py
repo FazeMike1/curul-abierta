@@ -14,8 +14,8 @@ import re
 import sys
 from pathlib import Path
 
-ATTENDANCE = ("date", "status", "source", "session")
-VOTES = ("date", "title", "choice", "source", "session", "project")
+ATTENDANCE = ("date", "status", "source", "session", "category", "detail")
+VOTES = ("date", "title", "choice", "source", "session", "project", "body", "note")
 
 DECODER = (
     "(function(p){var S=p.s,d=function(r,k){var o={};for(var i=0;i<k.length;i++){var v=r[i];"

@@ -3,6 +3,13 @@
   const filter = document.querySelector("#spending-filter");
   const panels = document.querySelectorAll("[data-spending-panel]");
   if (!section || !filter || !panels.length) return;
+  const monthNames = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  // Corte de las cifras guardadas en la página (atributo data-corte="AAAA-MM" de la sección #costos).
+  const savedCut = (() => {
+    const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(section.dataset.corte || "");
+    return match ? `${monthNames[Number(match[2]) - 1]} de ${match[1]}` : "";
+  })();
+  const savedCutText = savedCut ? `corte a ${savedCut}` : "último corte guardado";
   const buttons = filter.querySelectorAll("[data-spending-view]");
   filter.hidden = false;
   buttons.forEach((button) => button.addEventListener("click", () => {
@@ -16,7 +23,7 @@
   const status = document.createElement("p");
   status.setAttribute("role", "status");
   status.setAttribute("aria-live", "polite");
-  status.textContent = "Datos históricos verificados con corte a noviembre de 2026. Se consultará la fuente al entrar en esta sección.";
+  status.textContent = `Cifras guardadas en la página, ${savedCutText}. Se intentará consultar la fuente al entrar en esta sección.`;
   const refresh = document.createElement("button");
   refresh.type = "button";
   refresh.textContent = "Actualizar datos de costos";
@@ -32,7 +39,7 @@
   // The expanded project and subcategory details are a separate, fixed historical snapshot.
   panels.forEach((item) => item.querySelectorAll("details").forEach((detail) => {
     const note = document.createElement("p");
-    note.textContent = "Detalle histórico con corte a noviembre de 2026; no se actualiza con los totales anteriores.";
+    note.textContent = `Detalle histórico con ${savedCutText}; no se actualiza con los totales anteriores.`;
     const first = detail.querySelector("summary");
     if (first) first.after(note); else detail.prepend(note);
   }));
@@ -44,7 +51,7 @@
   const money = (value) => `$${moneyFormat.format(value / 1000000)} millones`;
   const pct = (part, total) => total > 0 ? 100 * part / total : 0;
   const percent = (value) => value > 0 && value < 0.05 ? "<0,1" : percentFormat.format(value);
-  const months = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  const months = monthNames;
   const categories = ["personal", "bienes", "transferencias", "tributos", "deuda", "inversion"];
 
   function category(label) {
@@ -125,7 +132,7 @@
     if (force) refresh.textContent = "Actualizando…";
     let ok = false;
     try { render(await window.costosFuentes.get(force)); displayed = true; ok = true; }
-    catch (_) { status.textContent = displayed ? `${status.textContent} No fue posible actualizar la consulta.` : "No fue posible consultar la fuente. Se muestran datos históricos verificados con corte a noviembre de 2026."; }
+    catch (_) { status.textContent = displayed ? `${status.textContent} No fue posible actualizar la consulta.` : `No fue posible consultar la fuente en línea. Se muestran las cifras guardadas en la página, con ${savedCutText}.`; }
     finally {
       running = false; refresh.disabled = false;
       // Confirmación visible aunque la fuente devuelva las mismas cifras.

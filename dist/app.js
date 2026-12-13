@@ -115,12 +115,8 @@
       "https://www.camara.gov.co/transparencia/datos-abiertos/seccion-de-datos-abiertos/asistencia-honorables-representantes-a-las-sesiones-plenarias/",
     senado: "https://app.senado.gov.co/open_data/",
   };
-  const attendanceStatuses = [
-    "Asistió",
-    "Con excusa",
-    "Sin excusa",
-    "No asistió",
-  ];
+  const asistencia = () => window.CURUL_ASISTENCIA;
+  const categoryOf = (record) => asistencia().category(record);
 
   function summarizeAttendance(chamber) {
     const members = people.filter((person) => person.chamber === chamber);
@@ -145,19 +141,17 @@
         const sessionId = String(id);
         if (!recordsBySession.has(sessionId))
           recordsBySession.set(sessionId, new Set());
-        recordsBySession.get(sessionId).add(record.status || "");
+        recordsBySession.get(sessionId).add(categoryOf(record) || "");
       }
-      const counts = Object.fromEntries(
-        attendanceStatuses.map((status) => [status, 0]),
-      );
-      for (const statuses of recordsBySession.values()) {
-        if (statuses.size !== 1) continue;
-        const [status] = statuses;
-        if (attendanceStatuses.includes(status)) counts[status]++;
+      // Una sesión con categorías contradictorias no se cuenta.
+      const counts = { presente: 0, justificada: 0, sin_excusa: 0, ausente: 0 };
+      for (const kinds of recordsBySession.values()) {
+        if (kinds.size !== 1) continue;
+        const [kind] = kinds;
+        if (kind in counts) counts[kind]++;
       }
-      const present = counts["Asistió"];
-      const absent =
-        counts["Con excusa"] + counts["Sin excusa"] + counts["No asistió"];
+      const present = counts.presente;
+      const absent = counts.justificada + counts.sin_excusa + counts.ausente;
       return { person, counts, present, absent, recorded: present + absent };
     });
     return { total: sessions.size, dates, summaries };
@@ -198,7 +192,11 @@
     const qualification = isPerfect
       ? ` ${rows.length} ${rows.length === 1 ? "persona figura" : "personas figuran"} con asistencia completa en esta muestra.`
       : ` ${rows.length} ${rows.length === 1 ? "persona figura" : "personas figuran"} con ausencias en esta muestra.`;
-    const context = `${chamberLabel} · ${total} sesiones en la muestra ${period}.${qualification} Clasificación parcial basada en estados procesados. Los registros sin dato, contradictorios y algunas categorías de excusas o permisos no están incluidos.`;
+    const skipped = (coverage.sessionsNoData || []).filter((item) => item.chamber === attendanceState.chamber);
+    const noData = skipped.length
+      ? ` Sin registro confiable en la fuente (no se cuentan como ausencias): ${skipped.map((item) => date(item.date)).join(", ")}.`
+      : "";
+    const context = `${chamberLabel} · ${total} sesiones en la muestra ${period}.${qualification} El porcentaje de asistencia es asistencias sobre sesiones con estado registrado; las ausencias justificadas (excusa, incapacidad médica, fuerza mayor, resolución, comunicado) se muestran aparte de las ausencias sin excusa. Los registros contradictorios no se cuentan.${noData}`;
     el("attendance-context").textContent = context;
     el("attendance-source").href = attendanceSources[attendanceState.chamber];
     const results = el("attendance-results");
@@ -235,8 +233,8 @@
           : "ausencias";
       const breakdown = isPerfect
         ? `${entry.present} de ${entry.recorded} registros con asistencia`
-        : `${entry.absent} de ${entry.recorded} registros con ausencia`;
-      item.innerHTML = `<span class="attendance-rank">${isPerfect ? "✓" : `${rank}.`}</span><div class="attendance-person"><strong class="attendance-name">${escape(person.name)}</strong><span class="attendance-party">${escape(person.party || chamberLabel)}</span></div><div class="attendance-numbers"><strong class="attendance-count">${number} ${countLabel}</strong><span class="attendance-breakdown">${breakdown} · ${entry.recorded} de ${total} sesiones con estado válido · ${counts["Con excusa"]} con excusa · ${counts["Sin excusa"]} sin excusa · ${counts["No asistió"]} sin dato de excusa</span><span class="attendance-bar" aria-hidden="true"><span style="--attendance-width:${share}%"></span></span></div><button class="attendance-action" type="button" aria-label="Ver asistencia de ${escape(person.name)}">Ver ficha</button>`;
+        : `${entry.absent} de ${entry.recorded} registros con ausencia · asistencia ${entry.recorded ? Math.round((entry.present / entry.recorded) * 100) : 0} %`;
+      item.innerHTML = `<span class="attendance-rank">${isPerfect ? "✓" : `${rank}.`}</span><div class="attendance-person"><strong class="attendance-name">${escape(person.name)}</strong><span class="attendance-party">${escape(person.party || chamberLabel)}</span></div><div class="attendance-numbers"><strong class="attendance-count">${number} ${countLabel}</strong><span class="attendance-breakdown">${breakdown} · ${entry.recorded} de ${total} sesiones con estado válido · ${counts.justificada} justificadas · ${counts.sin_excusa} sin excusa${counts.ausente ? ` · ${counts.ausente} sin dato de excusa` : ""}</span><span class="attendance-bar" aria-hidden="true"><span style="--attendance-width:${share}%"></span></span></div><button class="attendance-action" type="button" aria-label="Ver asistencia de ${escape(person.name)}">Ver ficha</button>`;
       item.querySelector("button").addEventListener("click", () => {
         state.chamber = person.chamber;
         state.selected = person;
@@ -576,6 +574,14 @@
     }
     updateScene();
   }
+  // Votación de comisión: quien no es integrante no "faltó"; simplemente no votaba allí.
+  function commissionNote(person) {
+    if (person.chamber !== "camara") return "";
+    return (coverage.votings || [])
+      .filter((voting) => voting.body && !(person.votes || []).some((vote) => vote.date === voting.date && vote.title === voting.title))
+      .map((voting) => `<p>No es integrante de la ${escape(voting.body)}, que votó «${escape(voting.title)}» el ${escape(date(voting.date))}. No cuenta como ausencia.</p>`)
+      .join("");
+  }
   function renderProfile() {
     const person = state.selected,
       profile = el("profile");
@@ -600,24 +606,22 @@
     if (tab === "resumen")
       content = `<p>${escape(person.role || `Perfil de ${chamberName(person)} para el período 2026–2030.`)}</p><p>Consulta los registros originales para conocer su actividad y el contexto de cada decisión.</p>${sourceLink(person.source, "Consultar perfil o fuente")}`;
     if (tab === "asistencia") {
-      const counts = (status) =>
-        attendance.filter((item) => item.status === status).length;
+      const summary = asistencia().summarize(attendance);
       const dates = attendance
         .map((item) => item.date)
         .filter(Boolean)
         .sort();
-      const totals =
-        person.chamber === "senado"
-          ? `${counts("Asistió")} asistencias · ${counts("No asistió")} ausencias sin dato de excusa`
-          : `${counts("Asistió")} asistencias · ${counts("Sin excusa")} sin excusa · ${counts("Con excusa")} con excusa${counts("No asistió") ? ` · ${counts("No asistió")} ausencias sin dato de excusa` : ""}`;
+      const totals = summary.total
+        ? `${asistencia().describe(summary)} · asistencia ${Math.round(summary.rate)} % (${summary.presente} de ${summary.total} sesiones)`
+        : "Sin estados reconocidos";
       content = attendance.length
-        ? `<p><strong>${totals}</strong></p><p>Sesiones plenarias registradas del ${escape(date(dates[0]))} al ${escape(date(dates[dates.length - 1]))}. Selección procesada del archivo oficial.</p><div class="profile-records" tabindex="0" aria-label="Registros de asistencia">${attendance.map((item) => `<p>${escape(date(item.date))} · ${escape(item.status === "No asistió" ? "No asistió (sin dato de excusa)" : item.status || "Estado registrado")} ${item.source ? sourceLink(item.source, "Fuente") : ""}</p>`).join("")}</div>`
+        ? `<p><strong>${totals}</strong></p><p>Sesiones plenarias registradas del ${escape(date(dates[0]))} al ${escape(date(dates[dates.length - 1]))}. Selección procesada del archivo oficial.</p><div class="profile-records" tabindex="0" aria-label="Registros de asistencia">${attendance.map((item) => `<p>${escape(date(item.date))} · ${escape(item.status === "No asistió" ? "No asistió (sin dato de excusa)" : `${item.status || "Estado registrado"}${item.detail ? ` · ${item.detail}` : ""}`)} ${item.source ? sourceLink(item.source, "Fuente") : ""}</p>`).join("")}</div>`
         : `<p><strong>Sin datos procesados</strong></p><p>Consulta los registros oficiales de asistencia disponibles para esta corporación.</p>${sourceLink(person.chamber === "camara" ? "https://www.camara.gov.co/transparencia/datos-abiertos/seccion-de-datos-abiertos/asistencia-honorables-representantes-a-las-sesiones-plenarias/" : "https://app.senado.gov.co/open_data/", "Consultar asistencia")}`;
     }
     if (tab === "votos")
       content = votes.length
-        ? `<p><strong>${votes.length} registros de proyectos y sesión procesados</strong></p><div class="profile-records" tabindex="0" aria-label="Registros de votaciones">${votes.map((item) => `<p><strong>${escape(item.title)}</strong><br>${escape(date(item.date))} · ${escape(item.choice || "Ver fuente")} ${item.source ? sourceLink(item.source, "Fuente") : ""}</p>`).join("")}</div>`
-        : `<p><strong>Sin datos procesados</strong></p><p>El historial de votaciones está pendiente de incorporación y verificación en esta ficha.</p>${sourceLink(person.chamber === "senado" ? "https://app.senado.gov.co/open_data/" : "https://www.camara.gov.co/", "Consultar datos oficiales")}`;
+        ? `<p><strong>${votes.length} registros de proyectos y sesión procesados</strong></p><div class="profile-records" tabindex="0" aria-label="Registros de votaciones">${votes.map((item) => `<p><strong>${escape(item.title)}</strong><br>${item.body ? `${escape(item.body)}<br>` : ""}${escape(date(item.date))} · ${escape(item.choice || "Ver fuente")}${item.note ? ` · ${escape(item.note)}` : ""} ${item.source ? sourceLink(item.source, "Fuente") : ""}</p>`).join("")}</div>${commissionNote(person)}`
+        : `<p><strong>Sin datos procesados</strong></p><p>El historial de votaciones está pendiente de incorporación y verificación en esta ficha.</p>${commissionNote(person)}${sourceLink(person.chamber === "senado" ? "https://app.senado.gov.co/open_data/" : "https://www.camara.gov.co/", "Consultar datos oficiales")}`;
     profile.innerHTML = `<div class="profile-top">${portrait}<div><span class="profile-tag">${escape(chamberName(person))}</span><h4 class="profile-name">${escape(person.name)}</h4><div class="profile-party">${escape(person.party || "Partido sin dato verificado")}</div></div></div><div class="profile-facts"><div class="fact"><small>Corporación</small><strong>${escape(chamberName(person))}</strong></div><div class="fact"><small>Circunscripción</small><strong>${escape(person.region || "Sin dato verificado")}</strong></div></div><div class="profile-tabs" role="group" aria-label="Información del perfil"><button type="button" data-tab="resumen" class="${tab === "resumen" ? "active" : ""}">Resumen</button><button type="button" data-tab="asistencia" class="${tab === "asistencia" ? "active" : ""}">Asistencia</button><button type="button" data-tab="votos" class="${tab === "votos" ? "active" : ""}">Votos</button></div><div class="profile-panel">${content}</div><div class="profile-actions"><a href="${validUrl(person.source)}" target="_blank" rel="noopener noreferrer">Ver fuente oficial</a><button type="button" id="share-person">Compartir perfil</button></div>`;
     const compareButton = document.createElement("button");
     compareButton.type = "button";
@@ -643,12 +647,17 @@
       if (ok) toast("Enlace copiado");
     });
   }
+  // Fecha hasta la que los registros curados cubren al Senado (derivada de los datos, ver data.js).
+  const curatedThrough =
+    (data.recentCoverage || []).find((item) => item.chamber === "Senado")?.through ||
+    (data.records || []).map((item) => item.date).filter(Boolean).sort().pop() ||
+    "";
   let recentRecords = [];
   let liveStatus = "pending";
   let latestNominalDate = null;
   function renderNewsCoverage() {
     el("news-coverage").textContent =
-      `Consulta de fuentes: ${date(data.checkedAt) || "fecha no disponible"} · Selección de fuentes oficiales con cobertura parcial.${liveStatus === "ok" ? (latestNominalDate ? ` Último registro nominal del Senado conservado: ${date(latestNominalDate)}. La consulta automática cubre los últimos 7 días.` : " Sin registros nominales del Senado en la consulta de los últimos 7 días.") : liveStatus === "unavailable" ? " Consulta en línea del Senado no disponible." : ""}`;
+      `Registros curados hasta ${date(data.updated) || "fecha no disponible"} · Asistencia y votos nominales: Senado hasta ${date(coverage.through?.senado) || "fecha no disponible"}, Cámara hasta ${date(coverage.through?.camara) || "fecha no disponible"} · Selección de fuentes oficiales con cobertura parcial.${liveStatus === "ok" ? (latestNominalDate ? ` Último registro nominal del Senado conservado: ${date(latestNominalDate)}. La consulta automática cubre los últimos 7 días.` : " Sin registros nominales del Senado en la consulta de los últimos 7 días.") : liveStatus === "unavailable" ? " Consulta en línea del Senado no disponible." : ""}`;
   }
   function renderRecords() {
     const records = [...(data.records || []), ...recentRecords]
@@ -990,7 +999,7 @@
         const curated = data.records || [];
         const merged = new Map(recentRecords.map(item => [item.id, item]));
         for (const item of result.records || []) {
-          if (item.date > "2026-12-02" && !curated.some(existing =>
+          if (item.date > curatedThrough && !curated.some(existing =>
             existing.id === item.id || (existing.date === item.date && existing.title === item.title && existing.body === item.body))) merged.set(item.id, item);
         }
         recentRecords = [...merged.values()].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 1000);

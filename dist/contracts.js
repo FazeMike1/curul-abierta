@@ -19,6 +19,12 @@
   const currency = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
   const number = new Intl.NumberFormat("es-CO");
   const state = { contracts: [], chamber: "ambas", page: 1, supplier: null };
+  // Un contrato que pesa más de este porcentaje del valor total de su cámara se marca como atípico.
+  // Solo es un aviso: el contrato sigue en todas las listas y sumas, sin recalcular nada.
+  const OUTLIER_SHARE = 0.15;
+  const chamberNames = { senado: "el Senado", camara: "la Cámara de Representantes" };
+  let outlierSource = null;
+  let outlierCache = new Map();
 
   function escape(value) {
     return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -63,6 +69,31 @@
     return `nombre:${name.toLocaleLowerCase("es")}`;
   }
 
+  function outliers() {
+    if (outlierSource === state.contracts) return outlierCache;
+    const totals = {};
+    for (const contract of state.contracts) {
+      const value = Number(contract.value);
+      if (contract.value !== null && contract.value !== "" && Number.isFinite(value) && value > 0) totals[contract.chamber] = (totals[contract.chamber] || 0) + value;
+    }
+    const found = new Map();
+    for (const contract of state.contracts) {
+      const value = Number(contract.value);
+      const total = totals[contract.chamber];
+      if (contract.value !== null && contract.value !== "" && Number.isFinite(value) && total > 0 && value / total > OUTLIER_SHARE) {
+        found.set(contract.id, { share: value / total, total, chamber: contract.chamber });
+      }
+    }
+    outlierSource = state.contracts;
+    outlierCache = found;
+    return found;
+  }
+
+  function outlierNotice(info) {
+    const share = (info.share * 100).toLocaleString("es-CO", { maximumFractionDigits: 1 });
+    return `<p class="contract-supplier contract-outlier" role="note"><strong>Valor atípico.</strong> Este contrato equivale al ${escape(share)} % del valor total de los contratos de ${escape(chamberNames[info.chamber] || "su entidad")} en este periodo (${escape(displayMoney(info.total))}). Es fiel al registro de SECOP y está incluido en las sumas; puede distorsionar comparaciones.</p>`;
+  }
+
   function displayChanges(entries, type, statusValue) {
     if (!Array.isArray(entries) || !entries.length) {
       if (statusValue !== "complete") return "Información no disponible";
@@ -88,7 +119,7 @@
     }).join("; ");
   }
 
-  function card(contract) {
+  function card(contract, outlier) {
     const chamber = contract.chamber === "senado" ? "Senado" : "Cámara de Representantes";
     const url = displayUrl(contract.url, ["community.secop.gov.co"]);
     const officialRecord = /^CO1\.PCCNTR\.\d+$/.test(String(contract.id || ""))
@@ -112,6 +143,7 @@
         <p class="contract-reference">${escape(chamber)} · ${escape(contract.reference || contract.id || "Referencia no informada")}</p>
         <h3>${escape(contract.object || "Objeto no informado")}</h3>
         <p class="contract-supplier">Proveedor · ${escape(contract.supplier || "No informado")}</p>
+        ${outlier ? outlierNotice(outlier) : ""}
       </div>
       <dl>
         <div><dt>Valor del contrato</dt><dd class="contract-value">${escape(displayMoney(contract.value))}</dd></div>
@@ -134,7 +166,7 @@
     });
 
     window.dispatchEvent(new CustomEvent("curul:contracts", {
-      detail: { contracts: filtered, supplier: state.supplier, supplierKey },
+      detail: { contracts: filtered, supplier: state.supplier, supplierKey, outliers: outliers(), outlierShare: OUTLIER_SHARE },
     }));
     const selected = state.supplier ? filtered.filter((contract) => supplierKey(contract) === state.supplier) : filtered;
 
@@ -153,7 +185,8 @@
     status.textContent = selected.length
       ? `${number.format(selected.length)} contratos encontrados · mostrando ${number.format(start + 1)}–${number.format(Math.min(start + pageSize, selected.length))}`
       : "No se encontraron contratos con estos filtros.";
-    list.innerHTML = selected.slice(start, start + pageSize).map(card).join("");
+    const flagged = outliers();
+    list.innerHTML = selected.slice(start, start + pageSize).map((contract) => card(contract, flagged.get(contract.id))).join("");
     pagination.hidden = totalPages <= 1;
     previous.disabled = state.page === 1;
     next.disabled = state.page === totalPages;
@@ -204,7 +237,7 @@
       const changeDate = displayDate(data.sources?.modifications?.updatedAt);
       const consulted = displayDate(data.retrievedAt);
       const statusLabel = data.state === "live" ? "Consulta en línea" : data.state === "cached" ? "Última consulta guardada" : "Respaldo incluido";
-      const years = data.yearEnd && Number(data.yearEnd) !== Number(data.year) ? String(data.year) + "–" + String(data.yearEnd) : String(data.year || "2026");
+      const years = data.yearEnd && Number(data.yearEnd) !== Number(data.year) ? String(data.year) + "–" + String(data.yearEnd) : String(data.year || new Date().getFullYear());
       coverage.textContent = "Contratos firmados en " + years + " en SECOP II · " + statusLabel + " · Fuente actualizada " + sourceDate + " · Consulta " + consulted + " · ";
       const sourceLink = document.createElement("a");
       sourceLink.href = "https://www.datos.gov.co/d/jbjy-vk9h";
@@ -250,7 +283,7 @@
     if (requestStarted) return;
     requestStarted = true;
     status.textContent = "Cargando contratos…";
-    fetch("contracts-data.json?v=alertas3", { cache: "no-cache" })
+    fetch("contracts-data.json?v=alertas4", { cache: "no-cache" })
     .then((response) => {
       if (!response.ok) throw new Error("No se pudo cargar el archivo");
       return response.json();
@@ -273,7 +306,7 @@
       const additionsUrl = displayUrl(data.sources?.additions?.url, sourceHosts);
       const additionsLink = additionsUrl
         ? ` · <a href="${escape(additionsUrl)}" target="_blank" rel="noopener noreferrer">Datos de adiciones ↗</a>` : "";
-      coverage.innerHTML = `Contratos firmados en ${escape(data.year || "2026")} en SECOP II${escape(updateDate)}${escape(retrieved)} · <a href="${escape(sourceUrl)}" target="_blank" rel="noopener noreferrer">Datos oficiales ↗</a>${modificationLink}${additionsLink}`;
+      coverage.innerHTML = `Contratos firmados en ${escape(data.yearEnd && Number(data.yearEnd) !== Number(data.year) ? data.year + "–" + data.yearEnd : data.year || new Date().getFullYear())} en SECOP II${escape(updateDate)}${escape(retrieved)} · <a href="${escape(sourceUrl)}" target="_blank" rel="noopener noreferrer">Datos oficiales ↗</a>${modificationLink}${additionsLink}`;
       if (modificationSource.status === "unavailable") {
         modificationsCoverage.textContent = "La consulta de adiciones no está disponible en esta actualización. Los días adicionados provienen del registro del contrato.";
         const additionOption = changes.querySelector('option[value="additions"]');
@@ -281,7 +314,7 @@
         additionOption.textContent = "Adiciones no disponibles";
         changes.querySelector('option[value="mentions"]').disabled = true;
       } else if (modificationSource.coverage === "company") {
-        modificationsCoverage.textContent = "Adición en valor indica una categoría publicada en SECOP. Mención de adición indica que la palabra aparece en el propósito de una modificación y puede referirse a un cambio previo. La consulta cubre publicaciones desde enero de 2026 por las cámaras o la empresa asociada y puede tener registros pendientes.";
+        modificationsCoverage.textContent = "Adición en valor indica una categoría publicada en SECOP. Mención de adición indica que la palabra aparece en el propósito de una modificación y puede referirse a un cambio previo. La consulta cubre publicaciones desde enero de " + (data.year || new Date().getFullYear()) + " por las cámaras o la empresa asociada y puede tener registros pendientes.";
       }
       controls.hidden = false;
       render();

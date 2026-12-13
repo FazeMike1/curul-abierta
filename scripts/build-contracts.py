@@ -1,7 +1,14 @@
-"""Download a verifiable snapshot of 2026 congressional SECOP II contracts.
+"""Download a verifiable snapshot of congressional SECOP II contracts.
 
 Run from the repository with ``python scripts/build-contracts.py``. The output
-is replaced only after all contract and modification batches pass validation.
+is replaced only after all contract and modification batches pass validation
+and a sanity comparison against the previous file (see ``sanity_problems``).
+
+Year window: the snapshot ends in the current year (Colombia time). During
+January-March it also keeps the previous year, because the new year has few
+contracts; from April only the current year is published. The browser module
+(contracts-fuentes.js) queries from ``year`` (start) to the clock year, so both
+sides agree. Use ``--year`` / ``--year-end`` to override.
 """
 
 import argparse
@@ -15,14 +22,19 @@ import time
 import unicodedata
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from actualizacion import registrar as registrar_actualizacion  # noqa: E402
 
-YEAR = 2026
+
+FIRST_YEAR = 2026
+YEAR = FIRST_YEAR  # inicio del rango; se fija en configure_years()
+YEAR_END = FIRST_YEAR  # fin del rango (inclusive)
 CONTRACTS_DATASET = "jbjy-vk9h"
 MODIFICATIONS_DATASET = "u8cx-r425"
 ADDITIONS_DATASET = "cb9c-h8sn"
@@ -35,6 +47,10 @@ OUTPUT = Path(__file__).resolve().parents[1] / "dist" / "contracts-data.json"
 CHAMBERS = {"senado": 899999103, "camara": 899999098}
 COMPANIES = {"senado": 701428641, "camara": 701337164}
 PAGE_SIZE = 1000
+MAX_DROP = 0.20  # caída máxima tolerada frente al archivo anterior
+MAX_JUMP = 0.50  # salto máximo tolerado en un día
+JUMP_WINDOW_DAYS = 7
+JUMP_MIN_PREVIOUS = 500
 ID_BATCH_SIZE = 50
 REQUIRED_CONTRACT_FIELDS = {
     "id_contrato", "nit_entidad", "fecha_de_firma", "referencia_del_contrato",
@@ -49,6 +65,74 @@ REQUIRED_MODIFICATION_FIELDS = {
     "version_anterior_del_contrato",
 }
 REQUIRED_ADDITION_FIELDS = {"identificador", "id_contrato", "tipo", "fecharegistro"}
+
+
+def colombia_today():
+    """Fecha de hoy en Colombia (UTC-5 todo el año, sin horario de verano)."""
+    return (datetime.now(timezone.utc) + timedelta(hours=-5)).date()
+
+
+def default_years(today=None):
+    """(inicio, fin) del rango: año actual; en ene-mar conserva también el anterior."""
+    today = today or colombia_today()
+    end = max(today.year, FIRST_YEAR)
+    start = end - 1 if today.month <= 3 and end - 1 >= FIRST_YEAR else end
+    return start, end
+
+
+def configure_years(start, end):
+    global YEAR, YEAR_END
+    if not FIRST_YEAR <= start <= end <= 2100:
+        raise ValueError(f"Rango de años inválido: {start}-{end}")
+    YEAR, YEAR_END = start, end
+
+
+def previous_snapshot(path):
+    """Resumen del archivo publicado antes de sobrescribir, o None si no es utilizable."""
+    try:
+        old = json.loads(Path(path).read_text(encoding="utf-8"))
+        counts = old["sources"]["contracts"].get("countByChamber") or {}
+        if not counts:
+            counts = dict(Counter(row.get("chamber") for row in old["contracts"]))
+        total = len(old["contracts"])
+        start = int(old.get("year") or FIRST_YEAR)
+        return {"total": total, "counts": {k: int(v) for k, v in counts.items()}, "start": start,
+                "end": int(old.get("yearEnd") or start), "retrievedAt": old.get("retrievedAt")}
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+
+
+def sanity_problems(previous, total, counts, start, end, now=None):
+    """Motivos para no sobrescribir: caídas >20 %, saltos >50 % o rango recortado sin datos.
+
+    Se omite la comparación solo cuando el rango nuevo descarta años del anterior
+    (p. ej. en abril, cuando deja de publicarse el año previo). Si el rango nuevo
+    contiene al anterior (incluida la transición de año), el total no puede caer.
+    """
+    if not previous:
+        return []
+    if start > previous["start"]:
+        print(f"Rango {previous['start']}-{previous['end']} -> {start}-{end}: se omite la comparación con el archivo anterior.", flush=True)
+        return []
+    problems = []
+
+    def check(label, old, new):
+        if old and new < old * (1 - MAX_DROP):
+            problems.append(f"{label}: {old} -> {new} ({(new - old) / old:+.0%}); la caída supera {MAX_DROP:.0%}")
+
+    check("total de contratos", previous["total"], total)
+    for chamber, old in previous["counts"].items():
+        check(f"contratos de {chamber}", old, counts.get(chamber, 0))
+    if (previous["start"], previous["end"]) == (start, end) and previous["total"] >= JUMP_MIN_PREVIOUS:
+        try:
+            age = (now or datetime.now(timezone.utc)) - datetime.fromisoformat(previous["retrievedAt"].replace("Z", "+00:00"))
+            recent = age <= timedelta(days=JUMP_WINDOW_DAYS)
+        except (AttributeError, ValueError, TypeError):
+            recent = False
+        if recent and total > previous["total"] * (1 + MAX_JUMP):
+            problems.append(f"total de contratos: {previous['total']} -> {total} ({(total - previous['total']) / previous['total']:+.0%}); "
+                            f"el salto supera {MAX_JUMP:.0%} en menos de {JUMP_WINDOW_DAYS} días")
+    return problems
 
 
 def fetch_json(session, url, params=None):
@@ -142,7 +226,7 @@ def contract_row(row, chamber):
     if not contract_id:
         raise ValueError(f"Contrato sin identificador en {chamber}")
     signed_on = date_only(row.get("fecha_de_firma"))
-    if not signed_on or not signed_on.startswith(str(YEAR)):
+    if not signed_on or not YEAR <= int(signed_on[:4]) <= YEAR_END:
         raise ValueError(f"Fecha de firma inesperada en {contract_id}")
     return {
         "id": contract_id,
@@ -357,9 +441,27 @@ def main():
                         help="Conservar la lista de contratos cuando no se consulten modificaciones")
     parser.add_argument("--mentions-only", action="store_true",
                         help="Consultar propósitos de cambios sin cruzar el conjunto de tipos de adiciones")
+    parser.add_argument("--year", type=int, help="Año inicial del rango (por defecto: automático, ver docstring)")
+    parser.add_argument("--year-end", type=int, help="Año final del rango (por defecto: el año actual, o --year si se indica)")
+    parser.add_argument("--output", type=Path, default=OUTPUT,
+                        help="Archivo de salida (por defecto dist/contracts-data.json; útil para pruebas)")
+    parser.add_argument("--forzar", action="store_true",
+                        help="Escribir aunque los controles de sanidad frente al archivo anterior fallen")
     args = parser.parse_args()
     if args.contracts_only and args.mentions_only:
         parser.error("Use solo una de las opciones de alcance")
+    start, end = default_years()
+    if args.year is not None:
+        start = args.year
+        end = max(start, end)
+    if args.year_end is not None:
+        end = args.year_end
+    try:
+        configure_years(start, end)
+    except ValueError as error:
+        parser.error(str(error))
+    print(f"Rango de años: {YEAR}-{YEAR_END}", flush=True)
+    previous = previous_snapshot(args.output)
 
     session = requests.Session()
     session.headers.update({"User-Agent": "CurulAbierta/1.0 (consulta de datos publicos)"})
@@ -369,7 +471,7 @@ def main():
     where_by_chamber = {}
     for chamber, nit in CHAMBERS.items():
         where = (f"nit_entidad = {nit} AND fecha_de_firma >= '{YEAR}-01-01T00:00:00' "
-                 f"AND fecha_de_firma < '{YEAR + 1}-01-01T00:00:00'")
+                 f"AND fecha_de_firma < '{YEAR_END + 1}-01-01T00:00:00'")
         where_by_chamber[chamber] = where
         rows = fetch_all(session, CONTRACTS_DATASET, where, REQUIRED_CONTRACT_FIELDS)
         if not rows:
@@ -381,6 +483,12 @@ def main():
     duplicates = [key for key, count in Counter(row["id"] for row in contracts).items() if count > 1]
     if duplicates:
         raise ValueError(f"Hay {len(duplicates)} identificadores de contrato repetidos")
+    problems = sanity_problems(previous, len(contracts), counts, YEAR, YEAR_END)
+    if problems:
+        detail = "; ".join(problems)
+        if not args.forzar:
+            raise ValueError("control de sanidad fallido frente al archivo anterior (use --forzar para ignorarlo): " + detail)
+        print(f"AVISO (--forzar): {detail}", file=sys.stderr, flush=True)
     modifications_meta = None
     additions_meta = None
     typed_additions = None
@@ -411,6 +519,7 @@ def main():
     contracts.sort(key=lambda row: (row["signedOn"], row["id"]), reverse=True)
     result = {
         "year": YEAR,
+        "yearEnd": YEAR_END,
         "retrievedAt": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "sources": {
             "contracts": {"url": CONTRACTS_SOURCE, "updatedAt": update_time(contract_meta),
@@ -427,8 +536,10 @@ def main():
         },
         "contracts": contracts,
     }
-    write_atomically(OUTPUT, result)
-    print(f"Guardados {len(contracts)} contratos en {OUTPUT}", flush=True)
+    write_atomically(args.output, result)
+    if args.output == OUTPUT:
+        registrar_actualizacion("contratos", result["retrievedAt"])
+    print(f"Guardados {len(contracts)} contratos en {args.output}", flush=True)
 
 
 if __name__ == "__main__":

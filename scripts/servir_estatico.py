@@ -33,6 +33,9 @@ def cargar_reglas():
                 patron = re.escape(linea.strip()).replace(r"\*", ".*")
                 actual = (re.compile("^" + patron + "$"), [])
                 reglas.append(actual)
+            elif actual is not None and linea.strip().startswith("!"):
+                # "! Nombre" quita una cabecera puesta por una regla anterior (como en Cloudflare Pages).
+                actual[1].append(("!", linea.strip()[1:].strip()))
             elif actual is not None and ":" in linea:
                 nombre, valor = linea.strip().split(":", 1)
                 actual[1].append((nombre.strip(), valor.strip()))
@@ -74,10 +77,17 @@ class Manejador(http.server.BaseHTTPRequestHandler):
         self.send_header("Content-Type", tipo)
         self.send_header("Content-Length", str(len(cuerpo)))
         if estado == 200:
+            # Se combinan todas las reglas que coinciden, en orden; "!" quita lo anterior.
+            finales = []
             for patron, cabeceras in self.reglas:
                 if patron.match(ruta_url):
                     for nombre, valor in cabeceras:
-                        self.send_header(nombre, valor)
+                        if nombre == "!":
+                            finales = [(n, v) for n, v in finales if n.lower() != valor.lower()]
+                        else:
+                            finales.append((nombre, valor))
+            for nombre, valor in finales:
+                self.send_header(nombre, valor)
         else:
             # Las cabeceras globales (/*) también aplican a las respuestas 404.
             for patron, cabeceras in self.reglas:

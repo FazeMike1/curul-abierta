@@ -21,7 +21,8 @@
   const chamberName = (person) => person.chamber === "senado" ? "Senado de la República" : "Cámara de Representantes";
   const initials = (name) => String(name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
   const link = (url, label) => { const href = safeUrl(url); return href ? `<a href="${escape(href)}" target="_blank" rel="noopener noreferrer">${escape(label)} ↗</a>` : ""; };
-  const isPresent = (status) => status === "Asistió";
+  const asistencia = () => window.CURUL_ASISTENCIA;
+  const isPresent = (record) => asistencia().category(record) === "presente";
   const voteKind = (vote) => { const v = normalize(vote); return v === "si" ? "si" : v === "no" ? "no" : "otro"; };
   const VOTE_LABEL = { si: "Sí", no: "No", otro: "Otro / sin sentido" };
 
@@ -52,9 +53,23 @@
 
   /* ---------- métricas ---------- */
   function attendanceStats(person) {
-    const records = (person.attendance || []).filter((item) => item && item.date && item.status).slice().sort((a, b) => a.date.localeCompare(b.date));
-    const present = records.filter((item) => isPresent(item.status)).length;
-    return { records, present, total: records.length, rate: records.length ? present / records.length * 100 : null };
+    // Solo cuentan los registros con estado reconocido; el porcentaje es asistencias sobre ese total
+    // (las ausencias justificadas cuentan como sesión registrada, no como asistencia).
+    // Una sesión cuenta una sola vez, y si sus registros se contradicen (p. ej. el dato guardado
+    // y el de la consulta en vivo) no se cuenta; misma regla que app.js.
+    const bySession = new Map();
+    for (const item of person.attendance || []) {
+      if (!item || !item.date || !item.status || !asistencia().category(item)) continue;
+      const key = String(item.session ?? item.date);
+      if (!bySession.has(key)) bySession.set(key, []);
+      bySession.get(key).push(item);
+    }
+    const records = [...bySession.values()]
+      .filter((items) => new Set(items.map((item) => asistencia().category(item))).size === 1)
+      .map((items) => items[0])
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const summary = asistencia().summarize(records);
+    return { records, summary, present: summary.presente, justified: summary.justificada, noExcuse: summary.sin_excusa, noData: summary.ausente, total: summary.total, rate: summary.rate };
   }
   const averageCache = new Map();
   function averageRate(chamber, familyId) {
@@ -225,7 +240,7 @@
     const kpis = `<section class="sheet-section sheet-kpis">
       <article class="kpi kpi-ring">
         ${ring(stats.rate, stats.rate == null ? "Sin registros de asistencia" : `Asistencia ${pct(stats.rate)}`)}
-        <div><h3>Asistencia a plenarias</h3><p>${stats.total ? `${stats.present} de ${stats.total} sesiones con registro` : "Sin registros procesados"}</p></div>
+        <div><h3>Asistencia a plenarias</h3><p>${stats.total ? `${stats.present} de ${stats.total} sesiones con registro${stats.justified ? ` · ${stats.justified} ausencias justificadas` : ""}${stats.noExcuse ? ` · ${stats.noExcuse} sin excusa` : ""}${stats.noData ? ` · ${stats.noData} sin dato de excusa` : ""}` : "Sin registros procesados"}</p></div>
       </article>
       <article class="kpi">
         <h3>Votos nominales</h3>
@@ -245,12 +260,13 @@
         const month = item.date.slice(0, 7);
         const label = month !== lastMonth ? `<span class="cal-month">${escape(monthFmt.format(new Date(`${month}-01T00:00:00Z`)))}</span>` : "";
         lastMonth = month;
-        const cls = isPresent(item.status) ? "s-ok" : item.status === "Con excusa" ? "s-excusa" : "s-falta";
-        const status = item.status === "No asistió" ? "No asistió (sin dato de excusa)" : item.status;
+        const kind = asistencia().category(item);
+        const cls = kind === "presente" ? "s-ok" : kind === "justificada" ? "s-excusa" : "s-falta";
+        const status = item.status === "No asistió" ? "No asistió (sin dato de excusa)" : kind === "justificada" ? `Ausencia justificada: ${item.detail || item.status}` : item.status;
         return `${label}<span class="cal-cell ${cls}" style="--i:${index}" data-tip="${escape(longDate(item.date))}|${escape(status)}"></span>`;
       }).join("");
-      const excused = stats.records.filter((item) => item.status === "Con excusa").length;
-      const missed = stats.total - stats.present - excused;
+      const excused = stats.justified;
+      const missed = stats.noExcuse + stats.noData;
       const bars = [
         ["Esta persona", stats.rate, family.id === "otros" ? "var(--accent)" : family.color],
         [`Promedio de ${family.label}`, family.id === "otros" ? null : partyAvg, "var(--ink-3)"],
@@ -258,8 +274,9 @@
       ].filter(([, value]) => value != null);
       attendance = `<section class="sheet-section">
         <div class="section-head"><h3>Asistencia sesión por sesión</h3><p>${escape(longDate(stats.records[0].date))} — ${escape(longDate(stats.records[stats.records.length - 1].date))}</p></div>
-        <div class="cal" role="img" aria-label="${stats.present} asistencias, ${excused} con excusa y ${missed} sin excusa o sin dato, en ${stats.total} sesiones">${cells}</div>
-        <ul class="legend-row"><li><i class="s-ok"></i>Asistió <b>${stats.present}</b></li><li><i class="s-excusa"></i>Con excusa <b>${excused}</b></li><li><i class="s-falta"></i>Sin excusa o sin dato <b>${missed}</b></li></ul>
+        <div class="cal" role="img" aria-label="${stats.present} asistencias, ${excused} ausencias justificadas y ${stats.noExcuse} sin excusa${stats.noData ? `, ${stats.noData} sin dato de excusa` : ""}, en ${stats.total} sesiones">${cells}</div>
+        <ul class="legend-row"><li><i class="s-ok"></i>Asistió <b>${stats.present}</b></li><li><i class="s-excusa"></i>Ausencia justificada <b>${excused}</b></li><li><i class="s-falta"></i>${stats.noData && !stats.noExcuse ? "Ausencia sin dato de excusa" : "Sin excusa o sin dato"} <b>${missed}</b></li></ul>
+        <p class="legend-note">Asistencia = asistencias ÷ sesiones con estado registrado. Justificada: excusa, incapacidad médica, fuerza mayor, resolución, permiso o comunicado de no asistencia.</p>
         <div class="compare-bars">${bars.map(([label, value, color]) => `<div class="cbar"><span>${escape(label)}</span><div class="cbar-track"><i style="--w:${value}%;--c:${color}"></i></div><b>${pct(value)}</b></div>`).join("")}</div>
       </section>`;
     }
@@ -271,7 +288,7 @@
         const aligned = align.applicable ? align.perVote.get(vote) : undefined;
         return `<li class="vote-row${index >= 8 ? " is-extra" : ""}">
           <span class="vote-pill v-${k}">${escape(VOTE_LABEL[k] === "Otro / sin sentido" ? vote.choice || "—" : VOTE_LABEL[k])}</span>
-          <span class="vote-text"><strong>${escape(vote.title || "Votación registrada")}</strong><small>${escape(longDate(vote.date))}${aligned === true ? ' · <em class="al-yes">igual a su bancada</em>' : aligned === false ? ' · <em class="al-no">distinto a su bancada</em>' : ""}</small></span>
+          <span class="vote-text"><strong>${escape(vote.title || "Votación registrada")}</strong><small>${vote.body ? `${escape(vote.body)} · ` : ""}${escape(longDate(vote.date))}${vote.note ? ` · ${escape(vote.note)}` : ""}${aligned === true ? ' · <em class="al-yes">igual a su bancada</em>' : aligned === false ? ' · <em class="al-no">distinto a su bancada</em>' : ""}</small></span>
           ${safeUrl(vote.source) ? `<a class="vote-src" href="${escape(safeUrl(vote.source))}" target="_blank" rel="noopener noreferrer" aria-label="Fuente oficial del voto">↗</a>` : ""}
         </li>`;
       }).join("");
@@ -282,13 +299,20 @@
       </section>`;
     }
 
+    // Votaciones de comisión: quien no es integrante no aparece como ausente.
+    const memberOf = person.chamber === "camara"
+      ? (window.CURUL_COVERAGE?.votings || []).filter((voting) => voting.body && !votes.some((vote) => vote.date === voting.date && vote.title === voting.title))
+      : [];
+    const commissionHtml = memberOf.length
+      ? `<section class="sheet-section"><div class="section-head"><h3>Votación de comisión</h3></div>${memberOf.map((voting) => `<p class="legend-note">No es integrante de la ${escape(voting.body)}, que votó «${escape(voting.title)}» el ${escape(longDate(voting.date))}: no cuenta como ausencia. Resultado declarado: ${voting.declared.si} sí, ${voting.declared.no} no (${voting.declared.voted} de ${voting.bodyMembers} integrantes). ${escape(voting.note || "")}</p>`).join("")}</section>`
+      : "";
     const actions = `<section class="sheet-section sheet-actions">
       ${link(person.source, "Perfil oficial")}
       <button type="button" data-action="share">Copiar enlace</button>
       <button type="button" data-action="compare">Añadir al comparador</button>
       <button type="button" data-action="hemicycle">Ver en el hemiciclo</button>
     </section>`;
-    return hero + kpis + attendance + votesHtml + extraSectionsHtml(person) + actions;
+    return hero + kpis + attendance + votesHtml + commissionHtml + extraSectionsHtml(person) + actions;
   }
 
   /* ---------- secciones de otros módulos ----------

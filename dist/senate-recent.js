@@ -2,7 +2,17 @@
   'use strict';
 
   const endpoint = 'https://app.senado.gov.co/backend/api/public/v1/votes';
-  const snapshotCutoff = '2026-12-02';
+  // Fecha hasta la que los registros publicados cubren al Senado: se deriva de los datos (igual que curatedThrough
+  // en app.js), no se escribe a mano. Los registros en vivo posteriores a esta fecha se muestran como recientes.
+  const snapshotCutoff = (() => {
+    const day = value => (/^\d{4}-\d{2}-\d{2}$/.test(String(value || '')) ? String(value) : '');
+    const data = window.CURUL_DATA || {};
+    const dates = (data.records || []).map(item => day(item.date)).filter(Boolean).sort();
+    return day((data.recentCoverage || []).find(item => item.chamber === 'Senado')?.through)
+      || dates.pop()
+      || day(window.CURUL_COVERAGE?.through?.senado)
+      || '';
+  })();
   const timeoutMs = 6000;
   let pending = null;
 

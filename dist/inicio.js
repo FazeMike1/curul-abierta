@@ -53,7 +53,7 @@
           <dl class="home-facts">
             <div><dt>Senado</dt><dd>${count("senado")} <span>perfiles</span></dd></div>
             <div><dt>Cámara</dt><dd>${count("camara")} <span>perfiles</span></dd></div>
-            <div><dt>Corte de datos</dt><dd class="home-facts-date">${coverage.updated ? escapeHtml(formatDate(`${coverage.updated}T12:00:00Z`)) : "Sin fecha"}</dd></div>
+            <div><dt>Última actualización de datos</dt><dd class="home-facts-date">${coverage.updated ? escapeHtml(formatDate(`${coverage.updated}T12:00:00Z`)) : "Sin fecha"}</dd></div>
           </dl>
         </div>
         <figure class="home-visual">
@@ -147,7 +147,7 @@
     const live = liveRosters[chamber];
     container.querySelector(".home-source").textContent = live?.rows?.length
       ? `Consulta en línea del ${formatDate(live.checkedAt || Date.now())}${live.stale ? " (copia guardada)" : ""}.`
-      : `Directorio guardado el ${coverage.updated ? formatDate(`${coverage.updated}T12:00:00Z`) : "último corte disponible"}.`;
+      : `Perfiles del corte de asistencia del ${coverage.updated ? formatDate(`${coverage.updated}T12:00:00Z`) : "último corte disponible"}.`;
     const officialSource = container.querySelector(".home-official-source");
     const source = live?.rows?.length ? (chamber === "senado" ? "https://app.senado.gov.co/open_data/" : "https://www.datos.gov.co/d/5pt5-nxdp") : members.find((person) => /^https:\/\//i.test(person.source || ""))?.source;
     officialSource.hidden = !source;
@@ -202,6 +202,30 @@
   window.addEventListener("curul:navigation", () => tooltip.classList.remove("is-visible"));
 
   render();
+
+  /* La fecha de cada fuente la escribe su generador en actualizacion.json (archivo pequeño,
+     {clave: fecha ISO}); la portada muestra la más reciente y detalla cada una al pasar el cursor. */
+  const sourceNames = { contratos: "Contratos", titulos: "Títulos de proyectos", campanas: "Financiación de campañas", asistencia: "Asistencia y perfiles" };
+  async function showUpdateDate() {
+    const target = container.querySelector(".home-facts-date");
+    if (!target) return;
+    try {
+      const response = await fetch("actualizacion.json?v=1", { cache: "no-cache" });
+      if (!response.ok) throw new Error("sin archivo");
+      const data = await response.json();
+      const entries = Object.entries(data)
+        .map(([key, value]) => [key, /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00Z`) : new Date(value)])
+        .filter(([, date]) => Number.isFinite(date.getTime()));
+      if (!entries.length) return;
+      const latest = entries.reduce((best, entry) => (entry[1] > best[1] ? entry : best));
+      target.textContent = formatDate(latest[1]);
+      target.title = entries.map(([key, date]) => `${sourceNames[key] || key}: ${formatDate(date)}`).join("\n");
+    } catch {
+      // Se conserva la fecha del corte de asistencia ya mostrada.
+    }
+  }
+  showUpdateDate();
+
   async function updateRosters() {
     if (!window.CURUL_CONGRESO_FUENTES?.roster) return;
     const results = await Promise.all(["senado", "camara"].map(async (name) => [name, await window.CURUL_CONGRESO_FUENTES.roster(name)]));

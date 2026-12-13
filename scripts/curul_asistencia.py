@@ -11,6 +11,8 @@ from urllib.request import Request, urlopen
 
 import openpyxl
 
+from congreso_comun import clasificar_asistencia_camara
+
 
 INDEX = ("https://www.camara.gov.co/transparencia/datos-abiertos/seccion-de-datos-abiertos/"
          "asistencia-honorables-representantes-a-las-sesiones-plenarias/")
@@ -49,12 +51,20 @@ def normalized(value):
                             if not unicodedata.combining(c)).split())
 
 
-def load_attendance():
+def discover_workbook():
+    """URL de la hoja de asistencia vigente, descubierta en la página de datos abiertos.
+
+    Prefiere el archivo del período 2026-2030; si no existe, el primero del índice (el más reciente).
+    """
     parser = WorkbookLinks()
     parser.feed(download(INDEX).decode("utf-8", "replace"))
     if not parser.links:
         raise ValueError("El índice oficial no contiene una hoja de asistencia")
-    source = parser.links[0]
+    return next((url for url in parser.links if "2026-2030" in url), parser.links[0])
+
+
+def load_attendance():
+    source = discover_workbook()
     workbook = openpyxl.load_workbook(io.BytesIO(download(source)), data_only=True, read_only=True)
     try:
         rows = iter(workbook.active.iter_rows(values_only=True))
@@ -82,19 +92,17 @@ def load_attendance():
                 continue
             if day > today:
                 continue
-            status = normalized(value)
-            if status == "ASISTIO":
-                display = "Asistió"
-            elif status == "EXCUSA SIN":
-                display = "Sin excusa"
-            elif {"CON", "EXCUSA"}.issubset(status.split()) and "SIN" not in status.split():
-                display = "Con excusa"
-            else:
+            classified = clasificar_asistencia_camara(value)
+            if classified is None:
                 continue
-            dated[day.isoformat()].add(display)
+            dated[day.isoformat()].add(classified)
         for day, statuses in sorted(dated.items()):
             if len(statuses) == 1:
-                result.append({"name": name, "date": day, "status": next(iter(statuses))})
+                status, category, detail = next(iter(statuses))
+                item = {"name": name, "date": day, "status": status, "category": category}
+                if detail:
+                    item["detail"] = detail
+                result.append(item)
     if not result:
         raise ValueError("La hoja oficial no contiene registros reconocibles")
     return {"rows": result, "latestAt": max(item["date"] for item in result),

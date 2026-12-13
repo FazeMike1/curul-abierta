@@ -1,7 +1,9 @@
 /* Partidos: agrupa las variantes de nombre publicadas por Senado y Cámara en una
    misma familia y le asigna un color fijo. El color sigue al partido, nunca a su
    posición en un ranking, para que sea el mismo en todas las vistas.
-   La paleta está validada para daltonismo en este orden (pares adyacentes). */
+   Cuando una persona fue elegida en la lista de otra familia, `party` trae «· elegido en la lista X» y
+   se agrupa por esa lista (Unión Patriótica y Polo en la lista del Pacto Histórico; ASI y En Marcha en
+   «Alianza por Colombia», la lista de Alianza Verde). La paleta está validada para daltonismo en este orden (pares adyacentes). */
 (() => {
   "use strict";
   const families = [
@@ -11,7 +13,7 @@
     { id: "conservador", short: "Conservador", label: "Partido Conservador", color: "#6a4ce2", test: /conservador/ },
     { id: "cambio", short: "Cambio Radical", label: "Cambio Radical", color: "#00b894", test: /cambio radical/ },
     { id: "u", short: "La U", label: "Partido de la U", color: "#f2a600", test: /partido de la u\b|^la u$|union por la gente/ },
-    { id: "verde", short: "Alianza Verde", label: "Alianza Verde", color: "#008a17", test: /alianza verdes?\b/ },
+    { id: "verde", short: "Alianza Verde", label: "Alianza Verde", color: "#008a17", test: /alianza verdes?\b|alianza por colombia/ },
   ];
   const other = { id: "otros", short: "Otros", label: "Otros partidos y movimientos", color: "#9aa3b1" };
   const normalize = (value) => String(value || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();

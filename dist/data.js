@@ -1,11 +1,70 @@
-/* Datos seleccionados de fuentes públicas. La fecha es el corte editorial de la muestra. */
+/* Datos seleccionados de fuentes públicas. Las fechas de corte no se escriben a mano:
+   al final del archivo se derivan de las fechas de los registros. */
+/* Asistencia: categorías compartidas por app.js, ficha.js y comparar-votos.js.
+   Cada registro trae `category` (presente / justificada / sin_excusa / ausente); si falta
+   (registros del feed en vivo), se deduce del estado. «ausente» es la ausencia del Senado,
+   cuya API no informa si hubo excusa. El porcentaje de asistencia es presentes sobre todas
+   las sesiones con estado reconocido; las ausencias justificadas se cuentan aparte. */
+window.CURUL_ASISTENCIA = (() => {
+  const JUSTIFICADAS = ["Con excusa", "Incapacidad médica", "Fuerza mayor", "Comunicado de no asistencia", "Resolución", "Permiso de la Mesa Directiva", "Excusa o permiso"];
+  const labels = { presente: "Asistió", justificada: "Ausencia justificada", sin_excusa: "Ausencia sin excusa", ausente: "Ausencia sin dato de excusa" };
+  const category = (record) => {
+    if (!record) return null;
+    if (labels[record.category]) return record.category;
+    if (record.status === "Asistió") return "presente";
+    if (record.status === "Sin excusa") return "sin_excusa";
+    if (record.status === "No asistió") return "ausente";
+    return JUSTIFICADAS.includes(record.status) ? "justificada" : null;
+  };
+  const summarize = (records) => {
+    const counts = { presente: 0, justificada: 0, sin_excusa: 0, ausente: 0 };
+    for (const record of records || []) {
+      const kind = category(record);
+      if (kind) counts[kind]++;
+    }
+    const total = counts.presente + counts.justificada + counts.sin_excusa + counts.ausente;
+    return { ...counts, total, absent: total - counts.presente, rate: total ? (counts.presente / total) * 100 : null };
+  };
+  // Texto de una línea: «12 asistencias · 3 ausencias justificadas · 1 sin excusa».
+  const describe = (summary) => [
+    `${summary.presente} ${summary.presente === 1 ? "asistencia" : "asistencias"}`,
+    summary.justificada ? `${summary.justificada} ${summary.justificada === 1 ? "ausencia justificada" : "ausencias justificadas"}` : "",
+    summary.sin_excusa ? `${summary.sin_excusa} sin excusa` : "",
+    summary.ausente ? `${summary.ausente} ${summary.ausente === 1 ? "ausencia" : "ausencias"} sin dato de excusa` : "",
+  ].filter(Boolean).join(" · ");
+  // Clasifica el texto de una celda de la hoja de la Cámara (puerto de clasificar_asistencia_camara en
+  // scripts/congreso_comun.py: mantener ambos iguales). Devuelve { status, category, detail } o null.
+  const fold = (value) => String(value || "").toUpperCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2018\u2019\u00b4`]/g, "").replace(/[^A-Z0-9]+/g, " ").trim();
+  const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+  const classify = (value) => {
+    const original = String(value || "").split(/\s+/).filter(Boolean).join(" ");
+    if (!original) return null;
+    const plain = fold(original), words = new Set(plain.split(" "));
+    if (plain === "ASISTIO") return { status: "Asistió", category: "presente" };
+    if (words.has("SIN") && words.has("EXCUSA")) return { status: "Sin excusa", category: "sin_excusa" };
+    if (plain.startsWith("RESOLUCION")) {
+      const number = plain.match(/(\d{3,4})\s*DE\s*(\d{4})/);
+      return { status: "Resolución", category: "justificada", detail: number ? `Resolución N° ${number[1]} de ${number[2]}` : capitalize(original) };
+    }
+    if (plain.startsWith("INCAP") && words.has("MEDICA")) return { status: "Incapacidad médica", category: "justificada" };
+    if (words.has("CON") && words.has("EXCUSA")) {
+      const rest = plain.replace(/^CON EXCUSA\s*/, "");
+      const detail = rest.includes("INCAPACIDAD") || rest.includes("INCAPCIDAD") ? "Con excusa (incapacidad médica)"
+        : rest.includes("FUERZA MAYOR") ? "Con excusa (fuerza mayor)" : rest ? capitalize(original) : undefined;
+      return { status: "Con excusa", category: "justificada", ...(detail ? { detail } : {}) };
+    }
+    if (words.has("FUERZA") && words.has("MAYOR")) return { status: "Fuerza mayor", category: "justificada" };
+    if (words.has("COMUNICADO")) return { status: "Comunicado de no asistencia", category: "justificada" };
+    if (words.has("SIN") && (words.has("PERMISO") || words.has("EXCUSA"))) return { status: "Sin excusa", category: "sin_excusa", detail: capitalize(original) };
+    if (words.has("PERMISO") && words.has("MESA")) return { status: "Permiso de la Mesa Directiva", category: "justificada" };
+    if (words.has("EXCUSA") || words.has("PERMISO")) {
+      return { status: "Excusa o permiso", category: "justificada", ...(plain === "EXCUSA PERMISO" || plain === "EXCUSA" ? {} : { detail: capitalize(original) }) };
+    }
+    return null;
+  };
+  return { labels, category, classify, summarize, describe };
+})();
 window.CURUL_DATA = {
-  updated: "2026-12-04",
-  checkedAt: "2026-12-05",
-  recentCoverage: [
-    { chamber: "Cámara", dataset: "Asistencia en plenaria", through: "2026-10-19", description: "Última sesión de la muestra procesada del archivo oficial disponible." },
-    { chamber: "Senado", dataset: "Asistencia y votaciones nominales", through: "2026-12-02", description: "Última fecha de la muestra procesada de datos abiertos, consultada el 5 de diciembre de 2026." }
-  ],
   people: [
     {
       id: "honorio-henriquez",
@@ -199,7 +258,7 @@ window.CURUL_DATA = {
       date: "2026-10-27",
       status: "Ponencia aprobada en primer debate",
       agency: "Cámara de Representantes",
-      detail: "La votación de la proposición con que termina el informe de ponencia favorable registró 27 votos por el sí y 5 por el no, incluyendo los votos manuales. Consulta las páginas 46 a 48 del acta para verificar el registro nominal y el resultado.",
+      detail: "Votación de la Comisión Primera Constitucional Permanente (39 integrantes), no de la plenaria. La secretaría declaró 27 votos por el sí (26 de plataforma y 1 manual) y 5 por el no; votaron 32 de 39. La lista nominal de la página 47 suma 25 «sí» más el voto manual: el acta tiene 1 voto de diferencia. Consulta las páginas 46 a 48 del acta para verificar el registro nominal y el resultado.",
       source: "https://www.camara.gov.co/wp-content/uploads/2026/11/actas/243213/ACTA-No.-17-DEL-27-DE-OCTUBRE-DE-2026.pdf#page=47"
     },
     {
@@ -378,3 +437,17 @@ window.CURUL_DATA = {
     }
   ]
 };
+
+/* Fechas de corte derivadas de los propios registros (no editar a mano). */
+(() => {
+  const data = window.CURUL_DATA;
+  const day = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(String(value || "")) ? String(value) : "");
+  const latest = (items) => items.map((item) => day(item.date)).filter(Boolean).sort().pop() || "";
+  const from = (host) => (data.records || []).filter((item) => new RegExp(`//(www\\.)?${host}/`).test(String(item.source || "")));
+  data.updated = latest(data.records || []);
+  data.checkedAt = data.updated;
+  data.recentCoverage = [
+    { chamber: "Cámara", dataset: "Registros curados de la Cámara", through: latest(from("camara\\.gov\\.co")), description: "Fecha del registro curado más reciente con fuente de la Cámara." },
+    { chamber: "Senado", dataset: "Registros curados del Senado", through: latest(from("senado\\.gov\\.co")), description: "Fecha del registro curado más reciente con fuente del Senado; los posteriores llegan por la consulta en línea." },
+  ];
+})();

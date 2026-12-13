@@ -21,6 +21,10 @@
 .PARAMETER Completa
   Fuerza la renovación completa del CNE y de SECOP.
 
+.PARAMETER ForzarContratos
+  Con -Local, pasa --forzar a build-contracts.py para ignorar el control de sanidad (caída >20 %
+  frente al archivo anterior). Úsalo solo tras comprobar que la caída es real.
+
 .PARAMETER Local
   Hace todo desde este PC y publica con publicar.ps1 (respaldo si GitHub Actions no está disponible).
 
@@ -31,6 +35,7 @@ param(
     [switch]$SinPublicar,
     [switch]$Completa,
     [switch]$Local,
+    [switch]$ForzarContratos,
     [string]$ProjectName = 'curul-abierta'
 )
 
@@ -117,11 +122,17 @@ try {
 
     if (-not $Local) {
         # Trae lo que GitHub Actions guardó cada noche, para no pisarlo.
+        # dist/actualizacion.json también lo escribe Actions: una copia local modificada (p. ej. de una
+        # corrida con -SinPublicar) bloquearía el pull, así que se descarta; esta corrida la vuelve a escribir.
+        git checkout --quiet -- dist/actualizacion.json 2>$null
         Invoke-Paso -Nombre 'Traer cambios de GitHub' -Comando 'git' -Argumentos @('pull', '--ff-only', '--quiet') -MinutosMax 5
         if (-not $resultados[-1].ok) { throw 'No se pudo actualizar desde GitHub (¿hay cambios locales sin guardar?). Se cancela para no crear conflictos.' }
     } else {
+        # Código de salida ≠ 0 (descarga fallida o control de sanidad contra datos truncados): no se escribe
+        # nada y Invoke-Paso restaura el archivo anterior de todos modos.
+        $argsContratos = if ($ForzarContratos) { @('scripts/build-contracts.py', '--forzar') } else { @('scripts/build-contracts.py') }
         Invoke-Paso -Nombre 'Contratos del Congreso (SECOP II)' -Comando 'python' `
-            -Argumentos @('scripts/build-contracts.py') -Salidas @('dist/contracts-data.json')
+            -Argumentos $argsContratos -Salidas @('dist/contracts-data.json')
         Invoke-Paso -Nombre 'Títulos de proyectos' -Comando 'python' `
             -Argumentos @('scripts/proyectos_titulos.py') -Salidas @('dist/proyectos-titulos.json') -MinutosMax 20
     }
@@ -143,7 +154,8 @@ try {
 
     # Los votos por municipio no se regeneran: el escrutinio de 2026 está cerrado.
 
-    $argsVerif = if ($Local) { @('scripts/verificar_publicacion.py') } else { @('scripts/verificar_publicacion.py', '--solo-datos') }
+    # Fuera de -Local los contratos los genera GitHub Actions: su antigüedad no debe impedir subir campañas.
+    $argsVerif = if ($Local) { @('scripts/verificar_publicacion.py') } else { @('scripts/verificar_publicacion.py', '--solo-datos', '--sin-frescura') }
     Invoke-Paso -Nombre 'Verificación' -Comando 'python' -Argumentos $argsVerif -MinutosMax 5
     $verificado = $resultados[-1].ok -and $interesesOk
 
@@ -162,14 +174,14 @@ try {
     } else {
         # Solo se sube el resultado ya anonimizado; el push activa la publicación en GitHub Actions.
         $t0 = Get-Date
-        git add -- dist/campanas-data.json
-        git diff --cached --quiet -- dist/campanas-data.json
+        git add -- dist/campanas-data.json dist/actualizacion.json
+        git diff --cached --quiet -- dist/campanas-data.json dist/actualizacion.json
         if ($LASTEXITCODE -eq 0) {
             Write-Host "`n== Campañas sin cambios: nada que subir." -ForegroundColor Green
             $resultados.Add([pscustomobject]@{ paso = 'Subir a GitHub'; ok = $true; motivo = 'sin cambios'; segundos = 0 })
         } else {
             Write-Host "`n== Subiendo campañas a GitHub (Actions publicará)" -ForegroundColor Cyan
-            git commit --quiet -m "Datos: financiación de campañas $($inicio.ToString('yyyy-MM-dd'))" -- dist/campanas-data.json
+            git commit --quiet -m "Datos: financiación de campañas $($inicio.ToString('yyyy-MM-dd'))" -- dist/campanas-data.json dist/actualizacion.json
             $ok = $LASTEXITCODE -eq 0
             if ($ok) { git push --quiet origin main; $ok = $LASTEXITCODE -eq 0 }
             $resultados.Add([pscustomobject]@{ paso = 'Subir a GitHub'; ok = $ok; motivo = $(if ($ok) { '' } else { 'commit o push falló' }); segundos = [int]((Get-Date) - $t0).TotalSeconds })

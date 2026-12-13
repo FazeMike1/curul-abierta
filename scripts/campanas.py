@@ -407,6 +407,8 @@ def plain_text(path):
     return "\n".join(p.extract_text() or "" for p in r.pages)
 
 
+CONT_SKIP = ("No.", "Candidato")
+CONT_END = ("Total", "TOTAL", "Las cifras", "Firma", "Fecha", "Informaci")
 ROW = re.compile(r"^\s{0,8}(\d{1,5})\s{2,}(\S.*)$")
 VAL = re.compile(r"\$\s?(-?[\d.]+,\d{2})")
 
@@ -427,17 +429,18 @@ def parse_annex(path, default_kind=None):
         pages = layout_text(path)
     except Exception as e:
         return None, f"pdf ilegible: {e}"
+    last_cols = None
     for text in pages:
         lines = text.split("\n")
-        hdr = next((l for l in lines if "Contribuci" in l and "Cr" in l and "Especie" in l), None)
-        cols = None
+        hdr = next((l for l in lines if "Contribuci" in l and "Cr" in l and "Valor" in l), None)
+        cols = last_cols
         if hdr:
             i1 = hdr.find("Contribuci")
             i2 = hdr.find("Donaci", i1 + 5)
             i3 = hdr.find("Cr", i2 + 5)
             i4 = hdr.rfind("Donaci")
             if min(i1, i2, i3, i4) >= 0:
-                cols = [("contribucion", i1), ("donacion", i2), ("credito", i3), ("especie", i4)]
+                cols = last_cols = [("contribucion", i1), ("donacion", i2), ("credito", i3), ("especie", i4)]
         block = None
         blocks = []
         for l in lines:
@@ -446,18 +449,39 @@ def parse_annex(path, default_kind=None):
             if ROW.match(l):
                 block = [l]
                 blocks.append(block)
-            elif block is not None and not l.lstrip().startswith(("No.", "Candidato", "Total", "TOTAL")):
+            elif block is not None and l.lstrip().startswith(CONT_END):
+                block = None  # fin de la tabla: totales, pie y firmas (traen cedulas ajenas a la fila)
+            elif block is not None and not l.lstrip().startswith(CONT_SKIP):
                 block.append(l)
         for blk in blocks:
             first = blk[0]
             m = ROW.match(first)
-            joined = " ".join(x.strip() for x in blk)
-            v = VAL.search(joined)
-            if not m or not v:
-                continue
-            body = re.sub(r"^\s*\d{1,5}\s+", "", joined, count=1)
-            name = body[:body.find("$")].strip() if "$" in body else ""
-            rest = joined[v.end():].strip()
+            v1 = VAL.search(first)
+            if m and v1:
+                # El valor esta en la primera linea: lo que queda a la izquierda de "$" en las lineas de
+                # continuacion es el resto del nombre; lo que queda a la derecha es resto de comprobante.
+                cut = first.find("$")
+                name_parts = [re.sub(r"^\s*\d{1,5}\s+", "", first[:cut], count=1).strip()]
+                tail_parts = [first[v1.end():].strip()]
+                for l in blk[1:]:
+                    if l.lstrip().startswith(CONT_SKIP):
+                        continue
+                    left, right = l[:cut], l[cut:]
+                    if left.strip():
+                        name_parts.append(left.strip())
+                    if right.strip():
+                        tail_parts.append(right.strip())
+                name = " ".join(name_parts)
+                rest = " ".join(tail_parts)
+                v = v1
+            else:
+                joined = " ".join(x.strip() for x in blk)
+                v = VAL.search(joined)
+                if not m or not v:
+                    continue
+                body = re.sub(r"^\s*\d{1,5}\s+", "", joined, count=1)
+                name = body[:body.find("$")].strip() if "$" in body else ""
+                rest = joined[v.end():].strip()
             toks = rest.split()
             rawdoc = toks[0] if toks else ""
             # kind por posición de la marca "x"
@@ -511,7 +535,7 @@ def parse_6b(path):
     for m in re.finditer(r"(?:^|\n)\s*(100|10[1-7]|200)\s+[\s\S]*?\$\s*(-?[\d.]+,\d{2})", text):
         tot.setdefault(m.group(1), money(m.group(2)))
     party = re.search(r"que inscribi[óo] la lista:\s*(.+?)\s{2,}", text)
-    return dict(ingresos=tot.get("100"), aportesPropios=tot.get("101"), particulares=tot.get("102"),
+    return dict(ingresos=tot.get("100"), aportesPropios=tot.get("101"), particulares=tot.get("102"), creditosFinancieros=tot.get("103"),
                 gastos=tot.get("200"), partido=(party.group(1).strip() if party else None))
 
 
@@ -681,6 +705,15 @@ def parse_isolated(jobs):
     return json.loads(r.stdout)
 
 
+# Números de documento escritos seguidos (79123456) o con separadores (79.123.456 / 79 123 456).
+NUM_DOC = re.compile(r"\d{6,}|\d{1,3}(?:[.\s]\d{3}){2,}")
+
+
+def mask_numbers(text):
+    """Deja solo los 3 últimos dígitos de cualquier número largo (cuentas, cédulas)."""
+    return NUM_DOC.sub(lambda m: "***" + re.sub(r"\D", "", m.group(0))[-3:], text)
+
+
 def privacy_problems(out):
     """Verifica que ninguna cédula ni número largo quede en el JSON publicado."""
     bad = []
@@ -695,8 +728,10 @@ def privacy_problems(out):
                 base = re.sub(r"\D", "", doc.split("-")[0])
                 if len(base) != 9:
                     bad.append(f"{pid}: NIT no-partido con base de {len(base)} dígitos")
-            if re.search(r"\d{6,}", str(d.get("receipt") or "")):
-                bad.append(f"{pid}: comprobante con 6+ dígitos seguidos")
+            if NUM_DOC.search(str(d.get("receipt") or "")):
+                bad.append(f"{pid}: comprobante con un número largo visible")
+            if NUM_DOC.search(str(d.get("name") or "")):
+                bad.append(f"{pid}: nombre de aportante con un número largo visible")
     return bad
 
 
@@ -834,7 +869,7 @@ def main():
                 credits += a["value"]
             else:
                 donations += a["value"]
-            item = dict(name=a["name"], docType=a["docType"], doc=a["doc"], value=round(a["value"]),
+            item = dict(name=mask_numbers(a["name"]), docType=a["docType"], doc=a["doc"], value=round(a["value"]),
                         kind="aporte propio o familiar" if a["propio"] else
                         {"contribucion": "contribución", "donacion": "donación", "credito": "crédito",
                          "especie": "donación en especie"}.get(main_kind, "otro"))
@@ -842,7 +877,7 @@ def main():
                 item["n"] = a["n"]
             elif a["receipt"]:
                 # el comprobante puede traer números largos (cuentas, cédulas): se truncan a los últimos 3 dígitos
-                item["receipt"] = re.sub(r"\d{6,}", lambda m: "***" + m.group(0)[-3:], a["receipt"])
+                item["receipt"] = mask_numbers(a["receipt"])
             if a["party"]:
                 item["party"] = True
             elif a["base"] in secop:
@@ -867,7 +902,8 @@ def main():
         keep_sorted = sorted(keep, key=lambda d: d["value"], reverse=True)
         rest = donors[args.max_donors:]
         ing = tot.get("ingresos")
-        otros = (ing - (own if own else (tot.get("aportesPropios") or 0)) - donations - credits) if ing is not None else 0
+        cred_fin = tot.get("creditosFinancieros") or 0  # código 103 del 6B (anexo 6.3B, no se descarga)
+        otros = (ing - (own if own else (tot.get("aportesPropios") or 0)) - donations - credits - cred_fin) if ing is not None else 0
         entry = dict(
             name=rosterById[pid]["name"], chamber=rosterById[pid]["chamber"], rosterParty=rosterById[pid]["party"],
             cneId=rp["cand"]["cid"], party=rp["cand"]["orgName"],
@@ -878,6 +914,7 @@ def main():
                 gastos=round(tot["gastos"]) if tot.get("gastos") is not None else None,
                 aportesPropios=round(own if own else (tot.get("aportesPropios") or 0)),
                 donaciones=round(donations), creditos=round(credits),
+                creditosEntidades=round(cred_fin) if cred_fin > 1000 else None,
                 otros=round(otros) if otros > 1000 else None).items() if v is not None},
             donorCount=len(donors),
             donors=keep_sorted)
@@ -925,6 +962,13 @@ def main():
     for pid, path, err in parse_errors[:10]:
         log(f"  parseo {pid} {os.path.basename(path)}: {err}")
     log("resumen: " + json.dumps(out["coverage"], ensure_ascii=False))
+    # Fecha visible en la portada ("Última actualización de datos").
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from actualizacion import registrar
+        registrar("campanas")
+    except Exception as exc:  # nunca debe tumbar la generación
+        log(f"AVISO: no se pudo registrar la fecha en actualizacion.json: {exc}")
 
 
 if __name__ == "__main__":
