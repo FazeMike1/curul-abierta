@@ -891,12 +891,15 @@ body[data-view="acerca"] .hero-image { background-image: url("assets/capitolio.j
 .composition-track { display: flex; gap: 2px; height: 34px; border-radius: 10px; overflow: hidden; background: var(--surface-3); }
 .composition-seg {
   position: relative; display: flex; align-items: center; justify-content: center;
-  flex: 0 0 var(--w); min-width: 4px; background: var(--c); color: #fff;
+  flex: 0 0 var(--w); min-width: 4px; background: var(--c); color: var(--t, #fff);
+  container-type: inline-size; overflow: hidden; white-space: nowrap;
   transform-origin: left; animation: bar-grow .9s var(--ease) both; cursor: default;
   transition: filter .15s ease;
 }
 .composition-seg:hover { filter: brightness(1.08) saturate(1.1); }
-.composition-seg b { font-size: var(--fs-sm); font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.composition-seg b { font-size: var(--fs-sm); font-weight: 700; }
+/* Si el segmento es muy angosto (móvil), la cifra queda solo en la leyenda. */
+@container (max-width: 46px) { .composition-seg b { display: none; } }
 .composition-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--ink-2); font-size: var(--fs-sm); }
 .composition-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--c); vertical-align: -1px; }
 .composition-legend strong { color: var(--ink); font-weight: 650; }

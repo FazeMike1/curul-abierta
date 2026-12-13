@@ -57,14 +57,11 @@ Columna «Se actualiza»:
 
 ### Para salir al público
 
-- [ ] **Correo de contacto**: `dist/index.html`, línea ~1092. Sin el correo, la verificación bloquea la publicación. La tarea nocturna sigue actualizando los datos en tu PC, pero no publica.
-- [ ] Primera publicación manual: `pwsh scripts/publicar.ps1`.
-- [ ] Revisar la vista en móvil y el modo claro de «Metodología».
-- [ ] Confirmar que el gráfico incrustado de Sinergia (DNP) carga dentro del sitio publicado.
+Hecho. Publicado en https://curul-abierta.pages.dev/ con correo de contacto, vista móvil y modo claro revisados (13 de diciembre de 2026) y el buscador de Sinergia cargando dentro del sitio.
 
 ### Fase 0: que el sitio no dependa de tu PC
 
-- [ ] Repositorio git y GitHub.
+- [x] Repositorio git y GitHub.
 - [ ] GitHub Actions con la misma actualización nocturna. Hay que probar si el CNE y el Senado aceptan conexiones desde servidores fuera de Colombia.
 - [ ] Pruebas automáticas de los datos: cifras que cambian demasiado de una noche a otra, archivos vacíos.
 

@@ -106,7 +106,9 @@
   const tooltip = document.createElement("div");
   tooltip.className = "viz-tooltip";
   document.body.append(tooltip);
-  const compositionColors = ["#257de0", "#f47230", "#6a4ce2"];
+  const compositionColors = ["#1f6ad1", "#f47230", "#6a4ce2"];
+  // Texto oscuro sobre naranja y gris: el blanco no alcanza el contraste mínimo (WCAG AA).
+  const compositionInk = { "#f47230": "#1b1f27", "#9aa3b1": "#1b1f27" };
   function renderComposition(list) {
     let bar = list.previousElementSibling;
     if (!bar?.classList.contains("composition")) {
@@ -129,7 +131,7 @@
     }
     const label = (value) => `${value.toLocaleString("es-CO", { maximumFractionDigits: 1 })} %`;
     bar.hidden = false;
-    bar.innerHTML = `<div class="composition-track" role="img" aria-label="Composición del gasto: ${segments.map((seg) => `${escape(seg.name)} ${label(seg.share)}`).join(", ")}">${segments.map((seg, index) => `<span class="composition-seg" data-index="${index}" style="--w:${seg.share}%;--c:${seg.color}">${seg.share >= 9 ? `<b>${label(seg.share)}</b>` : ""}</span>`).join("")}</div><ul class="composition-legend">${segments.map((seg) => `<li><i style="--c:${seg.color}"></i>${escape(seg.name)} <strong>${label(seg.share)}</strong></li>`).join("")}</ul>`;
+    bar.innerHTML = `<div class="composition-track" role="img" aria-label="Composición del gasto: ${segments.map((seg) => `${escape(seg.name)} ${label(seg.share)}`).join(", ")}">${segments.map((seg, index) => `<span class="composition-seg" data-index="${index}" style="--w:${seg.share}%;--c:${seg.color};--t:${compositionInk[seg.color] || "#fff"}">${seg.share >= 9 ? `<b>${label(seg.share)}</b>` : ""}</span>`).join("")}</div><ul class="composition-legend">${segments.map((seg) => `<li><i style="--c:${seg.color}"></i>${escape(seg.name)} <strong>${label(seg.share)}</strong></li>`).join("")}</ul>`;
     bar._segments = segments;
   }
   document.querySelectorAll(".spending-list").forEach((list) => {
