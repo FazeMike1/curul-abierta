@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-13T00:16:46Z",
+ "generatedAt": "2026-12-13T01:13:04Z",
  "sources": [
   "https://www.camara.gov.co/proyectos-de-ley/ (2022-2023)",
   "https://leyes.senado.gov.co/ (2022-2023)",
@@ -101,6 +101,10 @@
    "title": "POR LA CUAL SE EFECTÚAN UNAS MODIFICACIONES AL PRESUPUESTO GENERAL DE LA NACION DE LA VIGENCIA FISCAL DE 2026",
    "url": "https://www.camara.gov.co/modificacion-del-presupuesto-general-de-la-nacion/"
   },
+  "288/2026/senado": {
+   "title": "Por la cual se establecen disposiciones para dar continuidad a la función pública de vigilancia y control fiscal sobre los recursos del Sistema General de Regalías en el bienio 2027-2028",
+   "url": "https://www.camara.gov.co/vigilancia-y-control-regalias-2027-2028/"
+  },
   "290/2025/camara": {
    "title": "Por medio del cual se ajusta el marco tributario sobre productos de tabaco, nicotina y dispositivos electrónicos, y se dictan otras disposiciones",
    "url": "https://www.camara.gov.co/marco-tributario-tabaco-y-nicotina-080/"
@@ -152,6 +156,10 @@
   "47/2025/senado": {
    "title": "Por medio de la cual se fomenta la investigación, desarrollo y producción de tecnologías en salud a partir de emprendimientos de base científico tecnológica",
    "url": "https://www.camara.gov.co/tecnologias-en-salud-de-base-cientifico-tecnologica/"
+  },
+  "499/2026/camara": {
+   "title": "Por la cual se establecen disposiciones para dar continuidad a la función pública de vigilancia y control fiscal sobre los recursos del Sistema General de Regalías en el bienio 2027-2028",
+   "url": "https://www.camara.gov.co/vigilancia-y-control-regalias-2027-2028/"
   },
   "56/2024/camara": {
    "title": "Por la cual se reglamenta la actualización de las plantas globales de empleo, en lo atinente a los requisitos mínimos para acceder a cargos del nivel directivo en el sector público y empresas con participación estatal, y se dictan otras disposiciones",
