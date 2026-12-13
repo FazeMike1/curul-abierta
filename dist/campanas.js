@@ -97,6 +97,11 @@
   const cuentasClarasHtml = () => extLink(CUENTAS_CLARAS, "Consultar en Cuentas Claras (CNE)");
 
   function emptyHtml(data, person) {
+    // Curules del Estatuto de la Oposición (Ley 1909 de 2018, art. 24): la campaña fue la presidencial
+    // (segunda fórmula más votada), que no se reporta en el aplicativo de Congreso.
+    if (/^oposici[oó]n$/i.test(String(person.region || "").trim())) {
+      return `<p class="camp-empty">Ocupa una curul del Estatuto de la Oposición (Ley 1909 de 2018, art. 24), que corresponde a la fórmula que quedó segunda en la elección presidencial. No hizo campaña al Congreso: su financiación se reportó al CNE como campaña presidencial, que este sitio no incluye. ${cuentasClarasHtml()}</p>`;
+    }
     const miss = (data.unmatched || []).find((item) => item.id === person.id);
     const why = miss ? ` Motivo: ${escape(miss.reason)}.` : "";
     return `<p class="camp-empty">No se encontró el informe de campaña de esta persona en el portal del CNE que alimenta este sitio (la cobertura es parcial: ${escape(numFmt.format(data.coverage?.withPdf || 0))} de ${escape(numFmt.format(data.coverage?.roster || 0))} congresistas).${why}

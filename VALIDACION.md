@@ -118,7 +118,7 @@ Todas las correcciones de las secciones A, B y C están aplicadas, y los datos s
 | A2 | La sesión del 22 de julio de 2026 se marca «sin registro disponible»; ningún senador aparece ausente ese día. Se corrigió además el caso de un homónimo del período anterior (Benavides Mora). |
 | A3 | Se conservan los 9 estados de la Cámara, agrupados en asistió, ausencia justificada y sin excusa. Se aplica la misma regla en la consulta en vivo. |
 | A4 | La votación se rotula como Comisión Primera, con sus 39 integrantes. Se muestra el conteo del acta (27 sí y 5 no) y su diferencia interna. Quien no integra la comisión aparece como «no es integrante», no como ausente. |
-| A5 | La circunscripción sale del escrutinio: 100 senadores por la nacional y 2 por la especial indígena. Iván Cepeda no figura en el escrutinio de 2026 y queda «por verificar». |
+| A5 | La circunscripción sale del escrutinio: 100 senadores por la nacional y 2 por la especial indígena. Iván Cepeda ocupa la curul del Estatuto de la Oposición y aparece como «Oposición». |
 | B1, B2 | El año de los contratos y las legislaturas se calculan solos. De enero a marzo se conserva también el año anterior. |
 | B3 | La portada muestra «Última actualización de datos», con el detalle por fuente (`dist/actualizacion.json`). En Costos, Obras e Inversión, las fechas salen de los datos. |
 | B4 | Hay controles de sanidad: se aborta si los contratos caen más de 20 % y si los títulos resueltos caen por debajo del 90 % (con una tolerancia de 4). La verificación revisa tamaño y frescura. El job queda en rojo y GitHub avisa si algo falla, y se abre un issue si las campañas llevan más de 10 días sin actualizarse. |
@@ -127,6 +127,6 @@ Todas las correcciones de las secciones A, B y C están aplicadas, y los datos s
 | Extra | La asistencia de la Cámara entra a la actualización nocturna. Los datos se revalidan en cada visita, para no mezclar código nuevo con datos viejos. Se agregaron la imagen de vista previa para redes y un mapa más compacto en celular. |
 
 **Pendientes de verificar a mano:**
-- Iván Cepeda no figura en el escrutinio de 2026. Probablemente es una curul del Estatuto de la Oposición.
+- ~~Iván Cepeda~~: resuelto. Ocupa la curul del Estatuto de la Oposición (Ley 1909 de 2018, art. 24) por quedar segundo en la elección presidencial; la aceptó ante el CNE el 24 de junio de 2026. Ejerce: 38 sesiones con registro y 155 votos nominales. Ahora aparece como «Oposición», igual que su fórmula, Aida Quilcué, en la Cámara.
 - Manzur (1 de 38 sesiones) y García Turbay (4 de 38) aparecen ausentes casi siempre desde agosto. Puede ser una licencia o un reemplazo; conviene confirmarlo antes de lanzar.
 - 15 representantes de las circunscripciones de paz no tienen mapa de votos, porque el dataset no trae esas circunscripciones.

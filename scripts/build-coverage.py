@@ -143,6 +143,13 @@ def eleccion_senado():
     return [], "sin datos"
 
 
+# Curul del Senado por el Estatuto de la Oposición (Ley 1909 de 2018, art. 24): la ocupa quien
+# quedó segundo en la elección presidencial, así que no sale del escrutinio de Senado.
+# Período 2026-2030: Iván Cepeda Castro aceptó la curul ante el CNE el 24 de junio de 2026
+# (su fórmula, Aida Quilcué, ocupa la de la Cámara, que la Cámara ya publica como «Oposición»).
+CURULES_OPOSICION_SENADO = {comun.clave("Cepeda Castro Iván")}
+
+
 def aplicar_eleccion_senado(senate):
     filas, origen = eleccion_senado()
     if not filas:
@@ -153,6 +160,9 @@ def aplicar_eleccion_senado(senate):
     pares = comun.emparejar(senate, filas, lambda p: p["name"], lambda f: f["name"], ambiguos=ambiguos)
     sin = []
     for i, persona in enumerate(senate):
+        if comun.clave(persona["name"]) in CURULES_OPOSICION_SENADO:
+            persona["region"] = "Oposición"
+            continue
         if i not in pares:
             sin.append(persona["name"])
             persona["region"] = "No figura en el escrutinio de Senado 2026 (por verificar)"
